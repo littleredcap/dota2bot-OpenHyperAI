@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "30127b6869bb6e6ab9249e337f94304c2d5b9651",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "801c83a8d50c98660d1edd54d8c0ae81844db3fd814601fa956faf4eb7285985",
+      "resultSha256": "687b8fbbbc1c81480b3a2c5b82c5353f0f4e8240d7a2b98dcbc9c11e7b785b8b",
+      "issues": [
+        "VISIBLE-OVERMATCH / R523 28:51 and R524 34:57, 36:05: release a voluntary attack facing a visible player deficit on the opposing side before the first death. Keep local reinforcement, finishing hits, casts and defensive actions."
+      ],
+      "operations": [
+        {
+          "startLine": 748,
+          "before": [
+            "local function siegeWithdrawal(at,loss)\r\n"
+          ],
+          "after": [
+            "-- A live fight can turn before a nearby ally dies. Only release an\r\n",
+            "-- offensive attack. Count visible opposing players in contact, but give\r\n",
+            "-- allied reinforcements another 800 units before discounting them.\r\n",
+            "local contactLeg\r\n",
+            "local function visibleOvermatch(at,mode,pick)\r\n",
+            "    local prior=type(pick)==\"table\" and pick.reason==\"visible-overmatch\"\r\n",
+            "        and at>=pick.pickedAt and at-pick.pickedAt<=0.10\r\n",
+            "    if contactLeg and (at<contactLeg.sent or at-contactLeg.sent>=1\r\n",
+            "        or mode~=BOT_MODE_TEAM_ROAM) then contactLeg=nil end\r\n",
+            "    if mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and (prior or contactLeg)) then return end\r\n",
+            "    if J.GetDistanceFromEnemyFountain(bot)>=J.GetDistanceFromAllyFountain(bot) then return end\r\n",
+            "    local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)\r\n",
+            "    if #enemies<3 then return end\r\n",
+            "    local seen,count,x,y={},0,0,0\r\n",
+            "    for _,u in pairs(enemies) do\r\n",
+            "        if J.IsValidHero(u) and u:GetTeam()==GetOpposingTeam() and not u:IsIllusion()\r\n",
+            "            and not u:IsInvulnerable() and GetUnitToUnitDistance(bot,u)<=1600 then\r\n",
+            "            local id=u:GetPlayerID()\r\n",
+            "            if id>=0 and not seen[id] then\r\n",
+            "                seen[id]=true\r\n",
+            "                local p=u:GetLocation()\r\n",
+            "                count,x,y=count+1,x+p.x,y+p.y\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if count<3 then return end\r\n",
+            "    local team=GetTeamPlayers(GetTeam())\r\n",
+            "    if #team~=5 then return end\r\n",
+            "    local friends=1\r\n",
+            "    for i,id in ipairs(team) do\r\n",
+            "        if id~=bot:GetPlayerID() and IsHeroAlive(id) then\r\n",
+            "            local ally=GetTeamMember(i)\r\n",
+            "            if not J.IsValidHero(ally) or ally:GetPlayerID()~=id or ally:IsIllusion() then return end\r\n",
+            "            if GetUnitToUnitDistance(bot,ally)<=2400 then friends=friends+1 end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if count<friends+2 then return end\r\n",
+            "    return {pos={x=x/count,y=y/count},contact=true,\r\n",
+            "        sent=contactLeg and contactLeg.sent,point=contactLeg and contactLeg.point}\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function contactWithdrawal(at,loss,pick)\r\n"
+          ]
+        },
+        {
+          "startLine": 750,
+          "before": [],
+          "after": [
+            "    if not loss then loss=visibleOvermatch(at,mode,pick) end\r\n",
+            "    if not loss then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 776,
+          "before": [
+            "        and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n"
+          ],
+          "after": [
+            "        and (bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            or (loss.contact and at-loss.sent<=0.10))\r\n"
+          ]
+        },
+        {
+          "startLine": 783,
+          "before": [
+            "    local risk={laneExit={reason=\"lost-siege-cover\",loss=loss,pickedAt=at,\r\n"
+          ],
+          "after": [
+            "    local reason=loss.contact and \"visible-overmatch\" or \"lost-siege-cover\"\r\n",
+            "    local risk={laneExit={reason=reason,loss=loss,pickedAt=at,\r\n"
+          ]
+        },
+        {
+          "startLine": 785,
+          "before": [
+            "    if not hold then J.TraceLaneSafety(bot,\"lost-siege-cover\",risk,point) end\r\n"
+          ],
+          "after": [
+            "    if not hold then J.TraceLaneSafety(bot,reason,risk,point) end\r\n"
+          ]
+        },
+        {
+          "startLine": 800,
+          "before": [
+            "    if urgent or towerRisk or not loss then return urgent,towerRisk end\r\n",
+            "    return false,siegeWithdrawal(at,loss)\r\n"
+          ],
+          "after": [
+            "    if urgent or towerRisk then return urgent,towerRisk end\r\n",
+            "    return false,contactWithdrawal(at,loss,pick)\r\n"
+          ]
+        },
+        {
+          "startLine": 837,
+          "before": [],
+          "after": [
+            "        contactLeg=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1014,
+          "before": [],
+          "after": [
+            "    contactLeg=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1046,
+          "before": [],
+          "after": [
+            "        contactLeg=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1090,
+          "before": [
+            "        if exit and exit.loss then exit.loss.sent,exit.loss.point=DotaTime(),destination end\r\n"
+          ],
+          "after": [
+            "        if exit and exit.loss then\r\n",
+            "            exit.loss.sent,exit.loss.point=DotaTime(),destination\r\n",
+            "            if exit.loss.contact then contactLeg=exit.loss end\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

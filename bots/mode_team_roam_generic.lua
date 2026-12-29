@@ -746,8 +746,51 @@ local function lostSiegeCover(at)
     return loss
 end
 
-local function siegeWithdrawal(at,loss)
+-- A live fight can turn before a nearby ally dies. Only release an
+-- offensive attack. Count visible opposing players in contact, but give
+-- allied reinforcements another 800 units before discounting them.
+local contactLeg
+local function visibleOvermatch(at,mode,pick)
+    local prior=type(pick)=="table" and pick.reason=="visible-overmatch"
+        and at>=pick.pickedAt and at-pick.pickedAt<=0.10
+    if contactLeg and (at<contactLeg.sent or at-contactLeg.sent>=1
+        or mode~=BOT_MODE_TEAM_ROAM) then contactLeg=nil end
+    if mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and (prior or contactLeg)) then return end
+    if J.GetDistanceFromEnemyFountain(bot)>=J.GetDistanceFromAllyFountain(bot) then return end
+    local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
+    if #enemies<3 then return end
+    local seen,count,x,y={},0,0,0
+    for _,u in pairs(enemies) do
+        if J.IsValidHero(u) and u:GetTeam()==GetOpposingTeam() and not u:IsIllusion()
+            and not u:IsInvulnerable() and GetUnitToUnitDistance(bot,u)<=1600 then
+            local id=u:GetPlayerID()
+            if id>=0 and not seen[id] then
+                seen[id]=true
+                local p=u:GetLocation()
+                count,x,y=count+1,x+p.x,y+p.y
+            end
+        end
+    end
+    if count<3 then return end
+    local team=GetTeamPlayers(GetTeam())
+    if #team~=5 then return end
+    local friends=1
+    for i,id in ipairs(team) do
+        if id~=bot:GetPlayerID() and IsHeroAlive(id) then
+            local ally=GetTeamMember(i)
+            if not J.IsValidHero(ally) or ally:GetPlayerID()~=id or ally:IsIllusion() then return end
+            if GetUnitToUnitDistance(bot,ally)<=2400 then friends=friends+1 end
+        end
+    end
+    if count<friends+2 then return end
+    return {pos={x=x/count,y=y/count},contact=true,
+        sent=contactLeg and contactLeg.sent,point=contactLeg and contactLeg.point}
+end
+
+local function contactWithdrawal(at,loss,pick)
     local mode=bot:GetActiveMode()
+    if not loss then loss=visibleOvermatch(at,mode,pick) end
+    if not loss then return end
     if mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM
         and mode~=BOT_MODE_PUSH_TOWER_TOP and mode~=BOT_MODE_PUSH_TOWER_MID
         and mode~=BOT_MODE_PUSH_TOWER_BOT then return end
@@ -774,16 +817,18 @@ local function siegeWithdrawal(at,loss)
         if safe(point) then return point end
     end
     local hold=loss.sent and at-loss.sent<1 and mode==BOT_MODE_TEAM_ROAM
-        and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
+        and (bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
+            or (loss.contact and at-loss.sent<=0.10))
         and GetUnitToLocationDistance(bot,loss.point)>100 and safe(loss.point)
     dx,dy=600*dx/distance,600*dy/distance
     local k=math.sqrt(.5)
     local point=hold and loss.point or step(dx,dy) or step((dx-dy)*k,(dx+dy)*k)
         or step((dx+dy)*k,(dy-dx)*k)
     if not point then return end
-    local risk={laneExit={reason="lost-siege-cover",loss=loss,pickedAt=at,
+    local reason=loss.contact and "visible-overmatch" or "lost-siege-cover"
+    local risk={laneExit={reason=reason,loss=loss,pickedAt=at,
         destination=point,justSubmitted=hold}}
-    if not hold then J.TraceLaneSafety(bot,"lost-siege-cover",risk,point) end
+    if not hold then J.TraceLaneSafety(bot,reason,risk,point) end
     return risk
 end
 
@@ -798,8 +843,8 @@ function X.RetreatDecision(pick)
     local exit=confinedMove(at,pick)
     if exit then exposure=nil;return false,{laneExit=exit} end
     local urgent,towerRisk=towerFireExit(at,pick)
-    if urgent or towerRisk or not loss then return urgent,towerRisk end
-    return false,siegeWithdrawal(at,loss)
+    if urgent or towerRisk then return urgent,towerRisk end
+    return false,contactWithdrawal(at,loss,pick)
 end
 
 function GetDesire()
@@ -835,6 +880,7 @@ function GetDesire()
     else
         walk,exposure=nil,nil
         siegeAllies={}
+        contactLeg=nil
         coveredSwing=nil
         bot.publicLaneRetreat = nil
         bot.publicTowerContact = nil
@@ -1012,6 +1058,7 @@ function OnStart()
 end
 
 function OnEnd()
+    contactLeg=nil
     walk,exposure=nil,nil
     idleSince,wavePick=nil,nil
     edgeStep=nil
@@ -1044,6 +1091,7 @@ function Think()
     if not bot:IsAlive() then
         walk,exposure=nil,nil
         siegeAllies={}
+        contactLeg=nil
         coveredSwing=nil
         if type(receipt)=="table" then receipt.used=true end
         selectedRetreat=false
@@ -1088,7 +1136,10 @@ function Think()
         bot:SetTarget(nil)
         bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil
         bot:Action_MoveToLocation(destination)
-        if exit and exit.loss then exit.loss.sent,exit.loss.point=DotaTime(),destination end
+        if exit and exit.loss then
+            exit.loss.sent,exit.loss.point=DotaTime(),destination
+            if exit.loss.contact then contactLeg=exit.loss end
+        end
         if exit and exit.unattended and exposure then
             exposure.sent,exposure.point=DotaTime(),destination
             exposure.best,exposure.progress=GetUnitToUnitDistance(bot,exit.siegeTower),exposure.sent

@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "801c83a8d50c98660d1edd54d8c0ae81844db3fd814601fa956faf4eb7285985",
+    "mode_team_roam_generic.lua": "687b8fbbbc1c81480b3a2c5b82c5353f0f4e8240d7a2b98dcbc9c11e7b785b8b",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2360,6 +2360,13 @@
           "SIEGE-COVER / R521 29:45 and R522 33:37: release isolated siege follow-up after nearby allied losses. Preserve separate pushes, committed actions and immediately finishable targets."
         ],
         "patchSha256": "3f2301d07973bb6927f6914c74558efd404db5c5845f56cd79dcbe223f3f52a1"
+      },
+      {
+        "kind": "visible-overmatch",
+        "issues": [
+          "VISIBLE-OVERMATCH / R523 28:51 and R524 34:57, 36:05: release a voluntary attack facing a visible player deficit on the opposing side before the first death. Keep local reinforcement, finishing hits, casts and defensive actions."
+        ],
+        "patchSha256": "84842e92d69b83041c8f8c98973d916e6815b5ed10efd178085cc0a1d2e63b9c"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2557,18 +2564,18 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 193,
-    "luaTestEntries": 106,
-    "behaviorChecks": 5840,
+    "lua51Syntax": 194,
+    "luaTestEntries": 107,
+    "behaviorChecks": 5915,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R521-522 lost siege cover. 5840 behavior checks, 193 Lua, 106 test entries. No build, unplayed.",
-    "expectedBehaviorChecks": 5840,
-    "targetedBehaviorChecks": 43,
+    "status": "R523-525 visible outnumbered attack release. 5915 behavior checks, 194 Lua, 107 test entries. No build, unplayed.",
+    "expectedBehaviorChecks": 5915,
+    "targetedBehaviorChecks": 75,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
