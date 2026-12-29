@@ -194,7 +194,8 @@ def adapt(relative,raw):
                           ('compatibility_confined_move.json','confined-move'),
                           ('compatibility_confined_exit.json','confined-exit'),
                           ('compatibility_tower_trade.json','tower-trade'),
-                          ('compatibility_team_heal.json','team-heal')]:
+                          ('compatibility_team_heal.json','team-heal'),
+                          ('compatibility_tower_exit.json','tower-exit')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

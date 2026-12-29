@@ -166,5 +166,105 @@ for _,row in ipairs(changes) do
         assert(#s.movements()==0)
     end)
 end
+-- R515 top T2. Positions sampled; lock and handles are controlled inputs.
+local function alone(s)
+    local b=s.bot.v
+    s.env.BOT_ACTION_TYPE_IDLE=1
+    s.clock=1433.733
+    b.x,b.y,b.mode,b.action,b.hp=-6105,-1206,17,2,1241
+    b.attackTarget,b.target=nil,nil
+    s.enemies={}
+    s.tower.v.x,s.tower.v.y=-6501,-872
+    s.tower.v.hp=2300
+end
+local function reverse(s)
+    alone(s)
+    s.x.RetreatDecision()
+    s.clock=1434.233;s.bot.v.y=-1300;s.x.RetreatDecision()
+    s.clock=1434.733;s.bot.v.y=-1375
+    local _,r=s.x.RetreatDecision()
+    assert(not r,"do not turn an outward walk")
+    s.clock=1434.9;s.bot.v.y=-1330
+end
+test("R515 switch while walking toward tower again",function(s)
+    reverse(s)
+    assert(s.roam.GetDesire()==1.1)
+    assert(#s.movements()==0)
+    s.bot.v.mode=16;s.clock=1434.933;s.roam.OnStart();s.roam.Think()
+    local m=s.movements()
+    assert(#m==1 and m[1].x>s.bot.v.x and m[1].y<s.bot.v.y)
+    assert(s.env.GetUnitToLocationDistance(s.tower,m[1])>700)
+    s.clock=1435.1;s.bot.v.y=-1400
+    s.roam.Think()
+    assert(#s.movements()==1,"do not repeat a submitted move")
+    s.clock=1435.2;s.bot.v.y=-1550
+    assert(not select(2,s.x.RetreatDecision()),"outside range")
+end)
+test("R517 idle under mid T2 with no recent attack",function(s)
+    alone(s)
+    s.bot.v.mode,s.bot.v.action=17,1
+    s.tower.v.x,s.tower.v.y=-3008,-2744
+    s.bot.v.x,s.bot.v.y=-2996,-2918
+    s.bot.v.range=150
+    for i=0,8 do
+        s.clock=1326.6+i/10
+        assert(not select(2,s.x.RetreatDecision()))
+    end
+    s.clock=1327.533
+    local _,r=s.x.RetreatDecision()
+    assert(r and r.laneExit.reason=="unattended-tower")
+    local p=r.laneExit.destination
+    assert(p.y<s.bot.v.y and s.env.GetUnitToLocationDistance(s.tower,p)>700)
+end)
+test("R516 delayed push can resume after focus change",function(s)
+    reverse(s)
+    assert(s.roam.GetDesire()==1.1)
+    s.bot.v.mode=16;s.tower.v.attackTarget=s.nearby[1]
+    s.roam.Think()
+    assert(#s.movements()==0)
+    s.bot.v.attackTarget=s.tower;s.bot.v.action=4
+    assert(not select(2,s.x.RetreatDecision()))
+end)
+test("visible threat on direct path",function(s)
+    reverse(s)
+    s.enemies={s.unit{team=3,hero=true,x=-6005,y=-1500}}
+    assert(not select(2,s.x.RetreatDecision()))
+end)
+test("diagonal when direct step blocked",function(s)
+    reverse(s)
+    s.env.IsLocationPassable=function(p)return p.y>-1400 end
+    local _,r=s.x.RetreatDecision()
+    assert(r and s.env.GetUnitToLocationDistance(s.tower,r.laneExit.destination)>700)
+end)
+local vetoes={
+    {"past tower range",function(s)s.bot.v.y=-1680 end},
+    {"no longer locked",function(s)s.tower.v.attackTarget=nil end},
+    {"fog",function(s)s.tower.v.hidden=true end},
+    {"tower destroyed",function(s)s.tower.v.dead=true end},
+    {"ally covering",function(s)s.allies={s.unit{hero=true,pid=1}} end},
+    {"released attack",function(s)s.bot.v.last=s.game end},
+    {"attack windup",function(s)s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+    {"visible finish",function(s)s.bot.v.target=s.tower;s.tower.v.hp=12 end},
+    {"different attack",function(s)s.bot.v.attackTarget=s.nearby[1] end},
+    {"TP",function(s)s.bot.v.modifiers={modifier_teleporting=true}end},
+    {"queued",function(s)s.bot.v.queued=1 end},
+    {"cast",function(s)s.bot.v.casting=true end},
+    {"disabled",function(s)s.bot.v.rooted=true end},
+    {"native retreat",function(s)s.bot.v.mode=s.env.BOT_MODE_RETREAT end},
+    {"delay",function(s)s.bot.v.action=s.env.BOT_ACTION_TYPE_DELAY end},
+    {"blocked",function(s)s.env.IsLocationPassable=function()return false end end},
+    {"stale observation",function(s)s.clock=s.clock+1 end},
+}
+for _,row in ipairs(vetoes) do
+    test("unattended veto "..row[1],function(s)
+        reverse(s);row[2](s)
+        assert(not select(2,s.x.RetreatDecision()))
+    end)
+    test("unattended handoff "..row[1],function(s)
+        reverse(s);assert(s.roam.GetDesire()==1.1)
+        s.bot.v.mode=16;s.clock=s.clock+.033;row[2](s);s.roam.Think()
+        assert(#s.movements()==0)
+    end)
+end
 print(string.format("Isolated siege: %d passed, %d failed",passed,failed))
 assert(failed==0)

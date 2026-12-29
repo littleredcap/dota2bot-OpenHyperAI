@@ -569,57 +569,120 @@ local function confinedMove(at,pick)
     if openExit(point) then return {reason="confined-move",destination=point,pickedAt=at} end
 end
 
--- After lane control expires, a tower order can keep firing even when
--- GetTarget() reports a creep. Recheck the actual attack and the tower's
--- current victim at selection and dispatch. Only TeamRoam writes movement.
--- One post-lane tower decision. A hero shot and a structure shot have
--- different payoffs, but both require current hostile tower lock.
-local function towerFireExit(at,pick)
-    if not bot:WasRecentlyDamagedByTower(2)
-        or bot:HasModifier("modifier_teleporting") or J.HasAbilityCommitment(bot)
-        or J.CanNotUseAction(bot) or bot:IsRooted() then return false end
+-- One post-lane tower owner. Observe the tower independently of our
+-- attack handle: the engine can change tasks while the tower keeps firing.
+local exposure
+local function towerLock()
+    if not bot:WasRecentlyDamagedByTower(2) then return end
+    for _,u in pairs(bot:GetNearbyTowers(900,true)) do
+        if J.IsValidBuilding(u) and u:IsTower() and u:GetTeam()==GetOpposingTeam()
+            and u:GetAttackTarget()==bot and GetUnitToUnitDistance(bot,u)<=u:GetAttackRange() then
+            return u
+        end
+    end
+end
 
+local function isolated()
+    for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do
+        if ally~=bot and ally:IsAlive() and not ally:IsIllusion()
+            and ally:GetPlayerID()~=bot:GetPlayerID() then return false end
+    end
+    return true
+end
+
+-- Move out on this side of the tower first. A direct line toward base
+-- can cross back through its centre. Prefer the shortest open way out.
+local function outsidePoint(tower,gap)
+    if gap<1 then return end
+    local p,t=bot:GetLocation(),tower:GetLocation()
+    local dx,dy=(p.x-t.x)/gap,(p.y-t.y)/gap
+    local radius=tower:GetAttackRange()+100
+    local function path(x,y)
+        local along=gap*(dx*x+dy*y)
+        local step=math.sqrt(radius*radius-gap*gap+along*along)-along
+        local dest=Vector(p.x+step*x,p.y+step*y,p.z or 0)
+        if IsLocationPassable(Vector(p.x+step*x/2,p.y+step*y/2,p.z or 0))
+            and openExit(dest) then return dest end
+    end
+    local direct=path(dx,dy)
+    if direct then return direct end
+    local k=math.sqrt(0.5)
+    return path((dx-dy)*k,(dx+dy)*k) or path((dx+dy)*k,(dy-dx)*k)
+end
+
+local function unattendedExit(at,tower,prior)
+    local action=bot:GetCurrentActionType()
+    local aim=bot:GetTarget()
+    if (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE)
+        or bot:GetActiveMode()==BOT_MODE_RETREAT or J.IsAttacking(bot)
+        or not isolated() or (prior and not prior.unattended)
+        or ((J.IsValidHero(aim) or J.IsValidBuilding(aim)) and aim:GetTeam()==GetOpposingTeam()
+            and GetUnitToUnitDistance(bot,aim)<=J.GetAttackContactRange(bot,aim)
+            and aim:GetHealth()<=aim:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)) then
+        exposure=nil
+        return false
+    end
+    local gap=GetUnitToUnitDistance(bot,tower)
+    local interval=tower:GetSecondsPerAttack()
+    local last=bot:GetLastAttackTime()
+    if not interval or interval<=0 or interval>=math.huge then exposure=nil;return false end
+    if not exposure or exposure.tower~=tower or exposure.last~=last
+        or at<exposure.time or at-exposure.time>interval then
+        exposure={tower=tower,time=at,last=last,start=at,best=gap,progress=at}
+        return false
+    end
+    local e=exposure
+    e.time=at
+    if gap>e.best then e.best,e.progress=gap,at end
+    if e.sent and at-e.sent<interval and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM
+        and openExit(e.point) then
+        return false,{laneExit={reason="unattended-tower",unattended=true,siegeTower=tower,
+            destination=e.point,pickedAt=e.sent,justSubmitted=true}}
+    end
+    local _,_,radius=J.GetAttackContactRange(bot,tower)
+    -- Wait for a full attack interval without a productive order. Preserve
+    -- outgoing movement unless it actually reverses or stops making progress.
+    if at-e.start<interval or (at-e.progress<interval and gap>=e.best-(radius or 0)) then
+        return false
+    end
+    local point=outsidePoint(tower,gap)
+    if not point then return false end
+    local exit={reason="unattended-tower",unattended=true,siegeTower=tower,
+        destination=point,pickedAt=prior and prior.pickedAt or at}
+    local risk={laneExit=exit}
+    J.TraceLaneSafety(bot,exit.reason,risk,point)
+    return false,risk
+end
+
+local function towerFireExit(at,pick)
+    local tower=towerLock()
+    if not tower or bot:HasModifier("modifier_teleporting") or J.HasAbilityCommitment(bot)
+        or J.CanNotUseAction(bot) or bot:IsRooted() then exposure=nil;return false end
     local attack=bot:GetAttackTarget()
     local prior=type(pick)=="table" and pick.siegeTower and pick
     if prior and (at<prior.pickedAt or at-prior.pickedAt>0.10
         or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM) then prior=nil end
-    -- The native handoff can clear the handle. Never inherit a new target.
-    local target=attack or (prior and (prior.tradeTarget or prior.siegeTower))
-    if not target then return false end
+    if prior and (prior.siegeTower~=tower or (prior.unattended and attack)) then
+        exposure=nil
+        return false
+    end
+    local target=attack or (prior and not prior.unattended and (prior.tradeTarget or prior.siegeTower))
+    if not target then return unattendedExit(at,tower,prior) end
+    exposure=nil
     local trading=J.IsValidHero(target)
     if trading then
         if target:GetTeam()~=GetOpposingTeam() or target:IsIllusion()
             or J.IsAttacking(bot) or bot:GetActiveMode()==BOT_MODE_RETREAT
+            or bot:GetAttackRange()<tower:GetAttackRange()
             or (attack and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_ATTACK)
             or (not attack and (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_IDLE
                 or (bot:GetTarget() and bot:GetTarget()~=target)))
             or (prior and prior.tradeTarget~=target)
             or target:GetHealth()<=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
             then return false end
-    elseif not J.IsValidBuilding(target) or not target:IsTower()
-        or target:GetTeam()~=GetOpposingTeam()
-        or target:GetHealth()<=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+    elseif target~=tower or (prior and prior.tradeTarget) or not isolated()
+        or tower:GetHealth()<=tower:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
         then return false end
-
-    local tower
-    if trading then
-        for _,u in pairs(bot:GetNearbyTowers(900,true)) do
-            if J.IsValidBuilding(u) and u:IsTower() and u:GetTeam()==GetOpposingTeam()
-                and u:GetAttackTarget()==bot and GetUnitToUnitDistance(bot,u)<=u:GetAttackRange()
-                and bot:GetAttackRange()>=u:GetAttackRange() then
-                tower=u
-                break
-            end
-        end
-    else
-        if target:GetAttackTarget()~=bot or GetUnitToUnitDistance(bot,target)>target:GetAttackRange() then return false end
-        for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do
-            if ally~=bot and ally:IsAlive() and not ally:IsIllusion()
-                and ally:GetPlayerID()~=bot:GetPlayerID() then return false end
-        end
-        tower=target
-    end
-    if not tower or (prior and prior.siegeTower~=tower) then return false end
 
     -- For hero trades, leave only when the escape window alone is lethal.
     -- Isolated siege includes the prospective extra attack as before.
@@ -643,11 +706,11 @@ function X.RetreatDecision(pick)
     local emergency,risk=J.ShouldDisengageLane(bot,pick)
     local at=DotaTime()
     if at<=12*60 or emergency or risk or not bot:IsAlive() then
-        walk=nil
+        walk,exposure=nil,nil
         return emergency,risk
     end
     local exit=confinedMove(at,pick)
-    if exit then return false,{laneExit=exit} end
+    if exit then exposure=nil;return false,{laneExit=exit} end
     return towerFireExit(at,pick)
 end
 
@@ -682,7 +745,7 @@ function GetDesire()
         end
         if retainCoveredSwing() then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
     else
-        walk=nil
+        walk,exposure=nil,nil
         coveredSwing=nil
         bot.publicLaneRetreat = nil
         bot.publicTowerContact = nil
@@ -860,7 +923,7 @@ function OnStart()
 end
 
 function OnEnd()
-    walk=nil
+    walk,exposure=nil,nil
     idleSince,wavePick=nil,nil
     edgeStep=nil
     coveredSwing=nil
@@ -890,7 +953,7 @@ function Think()
     -- Recheck the shared decision before the only escape movement writer.
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
     if not bot:IsAlive() then
-        walk=nil
+        walk,exposure=nil,nil
         coveredSwing=nil
         if type(receipt)=="table" then receipt.used=true end
         selectedRetreat=false
@@ -935,6 +998,10 @@ function Think()
         bot:SetTarget(nil)
         bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil
         bot:Action_MoveToLocation(destination)
+        if exit and exit.unattended and exposure then
+            exposure.sent,exposure.point=DotaTime(),destination
+            exposure.best,exposure.progress=GetUnitToUnitDistance(bot,exit.siegeTower),exposure.sent
+        end
         if exit and exit.reason=="confined-move" then
             walk.sent,walk.point=DotaTime(),destination
         end

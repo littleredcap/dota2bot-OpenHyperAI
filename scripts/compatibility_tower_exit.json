@@ -1,0 +1,245 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "ca9687c1575d574cf95349e907eeeec36a56ef50",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "06f59ec091e3f10bdbc87693f17824b7c017f53208a40dd262372da091c82506",
+      "resultSha256": "fc3d450a488b8413ac71be6c1092743253afa4958ba7da000a79979723f7af07",
+      "issues": [
+        "TOWER-EXIT / R515 and R517: own post-lane tower lock independently of the current attack. Exit stalled or reversing isolated movement without interrupting a useful order."
+      ],
+      "operations": [
+        {
+          "startLine": 571,
+          "before": [
+            "-- After lane control expires, a tower order can keep firing even when\r\n",
+            "-- GetTarget() reports a creep. Recheck the actual attack and the tower's\r\n",
+            "-- current victim at selection and dispatch. Only TeamRoam writes movement.\r\n",
+            "-- One post-lane tower decision. A hero shot and a structure shot have\r\n",
+            "-- different payoffs, but both require current hostile tower lock.\r\n"
+          ],
+          "after": [
+            "-- One post-lane tower owner. Observe the tower independently of our\r\n",
+            "-- attack handle: the engine can change tasks while the tower keeps firing.\r\n",
+            "local exposure\r\n",
+            "local function towerLock()\r\n",
+            "    if not bot:WasRecentlyDamagedByTower(2) then return end\r\n",
+            "    for _,u in pairs(bot:GetNearbyTowers(900,true)) do\r\n",
+            "        if J.IsValidBuilding(u) and u:IsTower() and u:GetTeam()==GetOpposingTeam()\r\n",
+            "            and u:GetAttackTarget()==bot and GetUnitToUnitDistance(bot,u)<=u:GetAttackRange() then\r\n",
+            "            return u\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function isolated()\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and ally:IsAlive() and not ally:IsIllusion()\r\n",
+            "            and ally:GetPlayerID()~=bot:GetPlayerID() then return false end\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Move out on this side of the tower first. A direct line toward base\r\n",
+            "-- can cross back through its centre. Prefer the shortest open way out.\r\n",
+            "local function outsidePoint(tower,gap)\r\n",
+            "    if gap<1 then return end\r\n",
+            "    local p,t=bot:GetLocation(),tower:GetLocation()\r\n",
+            "    local dx,dy=(p.x-t.x)/gap,(p.y-t.y)/gap\r\n",
+            "    local radius=tower:GetAttackRange()+100\r\n",
+            "    local function path(x,y)\r\n",
+            "        local along=gap*(dx*x+dy*y)\r\n",
+            "        local step=math.sqrt(radius*radius-gap*gap+along*along)-along\r\n",
+            "        local dest=Vector(p.x+step*x,p.y+step*y,p.z or 0)\r\n",
+            "        if IsLocationPassable(Vector(p.x+step*x/2,p.y+step*y/2,p.z or 0))\r\n",
+            "            and openExit(dest) then return dest end\r\n",
+            "    end\r\n",
+            "    local direct=path(dx,dy)\r\n",
+            "    if direct then return direct end\r\n",
+            "    local k=math.sqrt(0.5)\r\n",
+            "    return path((dx-dy)*k,(dx+dy)*k) or path((dx+dy)*k,(dy-dx)*k)\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function unattendedExit(at,tower,prior)\r\n",
+            "    local action=bot:GetCurrentActionType()\r\n",
+            "    local aim=bot:GetTarget()\r\n",
+            "    if (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE)\r\n",
+            "        or bot:GetActiveMode()==BOT_MODE_RETREAT or J.IsAttacking(bot)\r\n",
+            "        or not isolated() or (prior and not prior.unattended)\r\n",
+            "        or ((J.IsValidHero(aim) or J.IsValidBuilding(aim)) and aim:GetTeam()==GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot,aim)<=J.GetAttackContactRange(bot,aim)\r\n",
+            "            and aim:GetHealth()<=aim:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)) then\r\n",
+            "        exposure=nil\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local gap=GetUnitToUnitDistance(bot,tower)\r\n",
+            "    local interval=tower:GetSecondsPerAttack()\r\n",
+            "    local last=bot:GetLastAttackTime()\r\n",
+            "    if not interval or interval<=0 or interval>=math.huge then exposure=nil;return false end\r\n",
+            "    if not exposure or exposure.tower~=tower or exposure.last~=last\r\n",
+            "        or at<exposure.time or at-exposure.time>interval then\r\n",
+            "        exposure={tower=tower,time=at,last=last,start=at,best=gap,progress=at}\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local e=exposure\r\n",
+            "    e.time=at\r\n",
+            "    if gap>e.best then e.best,e.progress=gap,at end\r\n",
+            "    if e.sent and at-e.sent<interval and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM\r\n",
+            "        and openExit(e.point) then\r\n",
+            "        return false,{laneExit={reason=\"unattended-tower\",unattended=true,siegeTower=tower,\r\n",
+            "            destination=e.point,pickedAt=e.sent,justSubmitted=true}}\r\n",
+            "    end\r\n",
+            "    local _,_,radius=J.GetAttackContactRange(bot,tower)\r\n",
+            "    -- Wait for a full attack interval without a productive order. Preserve\r\n",
+            "    -- outgoing movement unless it actually reverses or stops making progress.\r\n",
+            "    if at-e.start<interval or (at-e.progress<interval and gap>=e.best-(radius or 0)) then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local point=outsidePoint(tower,gap)\r\n",
+            "    if not point then return false end\r\n",
+            "    local exit={reason=\"unattended-tower\",unattended=true,siegeTower=tower,\r\n",
+            "        destination=point,pickedAt=prior and prior.pickedAt or at}\r\n",
+            "    local risk={laneExit=exit}\r\n",
+            "    J.TraceLaneSafety(bot,exit.reason,risk,point)\r\n",
+            "    return false,risk\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 577,
+          "before": [
+            "    if not bot:WasRecentlyDamagedByTower(2)\r\n",
+            "        or bot:HasModifier(\"modifier_teleporting\") or J.HasAbilityCommitment(bot)\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() then return false end\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "    local tower=towerLock()\r\n",
+            "    if not tower or bot:HasModifier(\"modifier_teleporting\") or J.HasAbilityCommitment(bot)\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() then exposure=nil;return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 585,
+          "before": [
+            "    -- The native handoff can clear the handle. Never inherit a new target.\r\n",
+            "    local target=attack or (prior and (prior.tradeTarget or prior.siegeTower))\r\n",
+            "    if not target then return false end\r\n"
+          ],
+          "after": [
+            "    if prior and (prior.siegeTower~=tower or (prior.unattended and attack)) then\r\n",
+            "        exposure=nil\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local target=attack or (prior and not prior.unattended and (prior.tradeTarget or prior.siegeTower))\r\n",
+            "    if not target then return unattendedExit(at,tower,prior) end\r\n",
+            "    exposure=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 592,
+          "before": [],
+          "after": [
+            "            or bot:GetAttackRange()<tower:GetAttackRange()\r\n"
+          ]
+        },
+        {
+          "startLine": 598,
+          "before": [
+            "    elseif not J.IsValidBuilding(target) or not target:IsTower()\r\n",
+            "        or target:GetTeam()~=GetOpposingTeam()\r\n",
+            "        or target:GetHealth()<=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n"
+          ],
+          "after": [
+            "    elseif target~=tower or (prior and prior.tradeTarget) or not isolated()\r\n",
+            "        or tower:GetHealth()<=tower:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n"
+          ]
+        },
+        {
+          "startLine": 602,
+          "before": [
+            "\r\n",
+            "    local tower\r\n",
+            "    if trading then\r\n",
+            "        for _,u in pairs(bot:GetNearbyTowers(900,true)) do\r\n",
+            "            if J.IsValidBuilding(u) and u:IsTower() and u:GetTeam()==GetOpposingTeam()\r\n",
+            "                and u:GetAttackTarget()==bot and GetUnitToUnitDistance(bot,u)<=u:GetAttackRange()\r\n",
+            "                and bot:GetAttackRange()>=u:GetAttackRange() then\r\n",
+            "                tower=u\r\n",
+            "                break\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    else\r\n",
+            "        if target:GetAttackTarget()~=bot or GetUnitToUnitDistance(bot,target)>target:GetAttackRange() then return false end\r\n",
+            "        for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do\r\n",
+            "            if ally~=bot and ally:IsAlive() and not ally:IsIllusion()\r\n",
+            "                and ally:GetPlayerID()~=bot:GetPlayerID() then return false end\r\n",
+            "        end\r\n",
+            "        tower=target\r\n",
+            "    end\r\n",
+            "    if not tower or (prior and prior.siegeTower~=tower) then return false end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 645,
+          "before": [
+            "        walk=nil\r\n"
+          ],
+          "after": [
+            "        walk,exposure=nil,nil\r\n"
+          ]
+        },
+        {
+          "startLine": 649,
+          "before": [
+            "    if exit then return false,{laneExit=exit} end\r\n"
+          ],
+          "after": [
+            "    if exit then exposure=nil;return false,{laneExit=exit} end\r\n"
+          ]
+        },
+        {
+          "startLine": 684,
+          "before": [
+            "        walk=nil\r\n"
+          ],
+          "after": [
+            "        walk,exposure=nil,nil\r\n"
+          ]
+        },
+        {
+          "startLine": 862,
+          "before": [
+            "    walk=nil\r\n"
+          ],
+          "after": [
+            "    walk,exposure=nil,nil\r\n"
+          ]
+        },
+        {
+          "startLine": 892,
+          "before": [
+            "        walk=nil\r\n"
+          ],
+          "after": [
+            "        walk,exposure=nil,nil\r\n"
+          ]
+        },
+        {
+          "startLine": 937,
+          "before": [],
+          "after": [
+            "        if exit and exit.unattended and exposure then\r\n",
+            "            exposure.sent,exposure.point=DotaTime(),destination\r\n",
+            "            exposure.best,exposure.progress=GetUnitToUnitDistance(bot,exit.siegeTower),exposure.sent\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

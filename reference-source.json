@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "06f59ec091e3f10bdbc87693f17824b7c017f53208a40dd262372da091c82506",
+    "mode_team_roam_generic.lua": "fc3d450a488b8413ac71be6c1092743253afa4958ba7da000a79979723f7af07",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2346,6 +2346,13 @@
           "R502 14:03 and 17:24: share post-lane tower revalidation across siege and ranged hero trades. Keep windups, one-shot finishes, queued actions and nonlethal trades."
         ],
         "patchSha256": "c114dc0e447314be19a2e3e68e82fd1cf55c8b41ef5b2637d614a19480373de8"
+      },
+      {
+        "kind": "tower-exit",
+        "issues": [
+          "TOWER-EXIT / R515 and R517: own post-lane tower lock independently of the current attack. Exit stalled or reversing isolated movement without interrupting a useful order."
+        ],
+        "patchSha256": "384e4a7828922569379e36d6fab1e2d87c931b43a952f94744096773e48b28cf"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2545,16 +2552,16 @@
   "validation": {
     "lua51Syntax": 192,
     "luaTestEntries": 105,
-    "behaviorChecks": 5758,
+    "behaviorChecks": 5797,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R503-505 Mekansm ownership. 5758 behavior checks, 192 Lua, 105 test entries. No build, unplayed.",
-    "expectedBehaviorChecks": 5758,
-    "targetedBehaviorChecks": 31,
+    "status": "R515-519 post-lane tower exit. 5797 behavior checks, 192 Lua, 105 test entries. No build, unplayed.",
+    "expectedBehaviorChecks": 5797,
+    "targetedBehaviorChecks": 122,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
