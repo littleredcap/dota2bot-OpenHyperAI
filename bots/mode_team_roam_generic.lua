@@ -702,6 +702,91 @@ local function towerFireExit(at,pick)
     return true,risk
 end
 
+-- A collapsed siege is local to where our allies actually fell. Deaths
+-- elsewhere must not call off a split push. Never sample a dead handle or
+-- locate an enemy by roster. The scoreboard supplies only the live counts.
+local siegeAllies={}
+local function lostSiegeCover(at)
+    local team=GetTeamPlayers(GetTeam())
+    if #team~=5 then siegeAllies={};return end
+    local loss,gap
+    for i,id in ipairs(team) do
+        if id~=bot:GetPlayerID() then
+            local seen=siegeAllies[id]
+            if IsHeroAlive(id) then
+                local ally=GetTeamMember(i)
+                if ally and not ally:IsNull() and ally:GetPlayerID()==id
+                    and ally:IsAlive() and not ally:IsIllusion()
+                    and J.GetDistanceFromEnemyFountain(ally)<=4800 then
+                    local entry=seen or {}
+                    entry.pos,entry.at,entry.fell=ally:GetLocation(),at,nil
+                    entry.sent,entry.point=nil,nil
+                    siegeAllies[id]=entry
+                else
+                    siegeAllies[id]=nil
+                end
+            elseif seen then
+                if not seen.fell and at>=seen.at and at-seen.at<=1 then seen.fell=at end
+                if not seen.fell or at<seen.fell or at-seen.fell>8 then
+                    siegeAllies[id]=nil
+                else
+                    local d=GetUnitToLocationDistance(bot,seen.pos)
+                    -- Join within two support radii. Finish a submitted
+                    -- withdrawal one radius farther out to avoid a U-turn.
+                    if d<=(seen.sent and 3600 or 2400) and (not gap or d<gap) then
+                        loss,gap=seen,d
+                    end
+                end
+            end
+        end
+    end
+    if not loss or #GetTeamPlayers(GetOpposingTeam())~=5 then return end
+    local alive=J.GetNumOfAliveHeroes(false)
+    if alive<1 or alive>2 or J.GetNumOfAliveHeroes(true)<alive+2 or not isolated() then return end
+    return loss
+end
+
+local function siegeWithdrawal(at,loss)
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM
+        and mode~=BOT_MODE_PUSH_TOWER_TOP and mode~=BOT_MODE_PUSH_TOWER_MID
+        and mode~=BOT_MODE_PUSH_TOWER_BOT then return end
+    if J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot)
+        or J.IsAttacking(bot) or bot:HasModifier("modifier_teleporting") then return end
+    local function finish(u)
+        return (J.IsValidHero(u) or J.IsValidBuilding(u)) and u:GetTeam()==GetOpposingTeam()
+            and not u:IsInvulnerable() and not u:IsAttackImmune() and not bot:IsDisarmed()
+            and GetUnitToUnitDistance(bot,u)<=J.GetAttackContactRange(bot,u)
+            and u:GetHealth()<=u:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+    end
+    if finish(bot:GetAttackTarget()) or finish(bot:GetTarget()) then return end
+    local p,home=bot:GetLocation(),J.GetTeamFountain()
+    local dx,dy=home.x-p.x,home.y-p.y
+    local distance=math.sqrt(dx*dx+dy*dy)
+    if distance<600 then return end
+    local function safe(point)
+        local x,y=point.x-p.x,point.y-p.y
+        return x*(p.x-loss.pos.x)+y*(p.y-loss.pos.y)>=0
+            and IsLocationPassable(Vector(p.x+x/2,p.y+y/2,p.z or 0)) and openExit(point)
+    end
+    local function step(x,y)
+        local point=Vector(p.x+x,p.y+y,p.z or 0)
+        if safe(point) then return point end
+    end
+    local hold=loss.sent and at-loss.sent<1 and mode==BOT_MODE_TEAM_ROAM
+        and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
+        and GetUnitToLocationDistance(bot,loss.point)>100 and safe(loss.point)
+    dx,dy=600*dx/distance,600*dy/distance
+    local k=math.sqrt(.5)
+    local point=hold and loss.point or step(dx,dy) or step((dx-dy)*k,(dx+dy)*k)
+        or step((dx+dy)*k,(dy-dx)*k)
+    if not point then return end
+    local risk={laneExit={reason="lost-siege-cover",loss=loss,pickedAt=at,
+        destination=point,justSubmitted=hold}}
+    if not hold then J.TraceLaneSafety(bot,"lost-siege-cover",risk,point) end
+    return risk
+end
+
 function X.RetreatDecision(pick)
     local emergency,risk=J.ShouldDisengageLane(bot,pick)
     local at=DotaTime()
@@ -709,9 +794,12 @@ function X.RetreatDecision(pick)
         walk,exposure=nil,nil
         return emergency,risk
     end
+    local loss=lostSiegeCover(at)
     local exit=confinedMove(at,pick)
     if exit then exposure=nil;return false,{laneExit=exit} end
-    return towerFireExit(at,pick)
+    local urgent,towerRisk=towerFireExit(at,pick)
+    if urgent or towerRisk or not loss then return urgent,towerRisk end
+    return false,siegeWithdrawal(at,loss)
 end
 
 function GetDesire()
@@ -746,6 +834,7 @@ function GetDesire()
         if retainCoveredSwing() then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
     else
         walk,exposure=nil,nil
+        siegeAllies={}
         coveredSwing=nil
         bot.publicLaneRetreat = nil
         bot.publicTowerContact = nil
@@ -954,6 +1043,7 @@ function Think()
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
     if not bot:IsAlive() then
         walk,exposure=nil,nil
+        siegeAllies={}
         coveredSwing=nil
         if type(receipt)=="table" then receipt.used=true end
         selectedRetreat=false
@@ -998,6 +1088,7 @@ function Think()
         bot:SetTarget(nil)
         bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil
         bot:Action_MoveToLocation(destination)
+        if exit and exit.loss then exit.loss.sent,exit.loss.point=DotaTime(),destination end
         if exit and exit.unattended and exposure then
             exposure.sent,exposure.point=DotaTime(),destination
             exposure.best,exposure.progress=GetUnitToUnitDistance(bot,exit.siegeTower),exposure.sent
