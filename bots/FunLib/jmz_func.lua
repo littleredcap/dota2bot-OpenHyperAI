@@ -3716,6 +3716,7 @@ local function freshRetreatSelection(bot,pick,at)
     end
     return at-pick.pickedAt<=0.10
 end
+J.IsFreshRetreatSelection=freshRetreatSelection
 
 local function midFieldActor(bot,at)
     if at<0 or at>=600 or bot:GetUnitName()~="npc_dota_hero_sniper"

@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "687b8fbbbc1c81480b3a2c5b82c5353f0f4e8240d7a2b98dcbc9c11e7b785b8b",
+    "mode_team_roam_generic.lua": "ca778dea90d4e3cc64a7beaa8eea083ae76361d3c5f21ab94ae648e241c6ab44",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "bf943e51eaebed2a9148b2900c50fe033937725c0f60b1448f686820c9b677aa"
+    "FunLib/jmz_func.lua": "0255c868ce9c5218df168a3826553712a7462f08537a73a5561292f3c4ee5a2b"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -1127,6 +1127,13 @@
           "R490 650.967-664.47: keep the existing finite side-lane move after a submitted lethal hero withdrawal, without reopening proactive lane decisions."
         ],
         "patchSha256": "d08fdb0f17a8e58e617a99015e1bc296a480e8ee1a3fbcbfce2b9f9c75174806"
+      },
+      {
+        "kind": "contact-handoff",
+        "issues": [
+          "VISIBLE-OVERMATCH / R530 and R531. Reuse one admitted retreat receipt for the first active-mode recheck, with no carryover of terrain, threat, target or commitment decisions."
+        ],
+        "patchSha256": "50ba62d25003ee6255b815ae4c312c4641effad6ed10478a023007b70b003965"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2374,6 +2381,13 @@
           "VISIBLE-OVERMATCH / R523 28:51 and R524 34:57, 36:05: release a voluntary attack facing a visible player deficit on the opposing side before the first death. Keep local reinforcement, finishing hits, casts and defensive actions."
         ],
         "patchSha256": "84842e92d69b83041c8f8c98973d916e6815b5ed10efd178085cc0a1d2e63b9c"
+      },
+      {
+        "kind": "contact-handoff",
+        "issues": [
+          "VISIBLE-OVERMATCH / R530 and R531. Reuse one admitted retreat receipt for the first active-mode recheck, with no carryover of terrain, threat, target or commitment decisions."
+        ],
+        "patchSha256": "50ba62d25003ee6255b815ae4c312c4641effad6ed10478a023007b70b003965"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2573,18 +2587,18 @@
   "validation": {
     "lua51Syntax": 194,
     "luaTestEntries": 107,
-    "behaviorChecks": 5942,
+    "behaviorChecks": 5957,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R526-528 defensive TP arrival. 5942 behavior checks, 194 Lua, 107 test entries. No build, unplayed.",
-    "expectedBehaviorChecks": 5942,
-    "targetedBehaviorChecks": 27,
+    "status": "R530-531 visible contact handoff. 5957 behavior checks, 194 Lua, 107 test entries. No build, unplayed.",
+    "expectedBehaviorChecks": 5957,
+    "targetedBehaviorChecks": 90,
     "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

@@ -36,6 +36,9 @@ local function receiveRetreatSelection(choice,origin)
     local received={}
     for key,value in pairs(choice) do received[key]=value end
     received.selectionHandoff={actor=bot,pickedAt=choice.pickedAt,enteredAt=at,used=false,origin=origin}
+    if choice.reason=="visible-overmatch" then
+        J.TraceLaneSafety(bot,"contact-admitted",{laneExit=received},received.destination)
+    end
     return received
 end
 
@@ -751,8 +754,10 @@ end
 -- allied reinforcements another 800 units before discounting them.
 local contactLeg
 local function visibleOvermatch(at,mode,pick)
-    local prior=type(pick)=="table" and pick.reason=="visible-overmatch"
-        and at>=pick.pickedAt and at-pick.pickedAt<=0.10
+    -- Admission carries only permission to re-evaluate the first step.
+    -- Do not carry a target, destination or headcount across callbacks.
+    local prior=mode==BOT_MODE_TEAM_ROAM and type(pick)=="table"
+        and pick.reason=="visible-overmatch" and J.IsFreshRetreatSelection(bot,pick,at)
     if contactLeg and (at<contactLeg.sent or at-contactLeg.sent>=1
         or mode~=BOT_MODE_TEAM_ROAM) then contactLeg=nil end
     if mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and (prior or contactLeg)) then return end
@@ -784,12 +789,14 @@ local function visibleOvermatch(at,mode,pick)
     end
     if count<friends+2 then return end
     return {pos={x=x/count,y=y/count},contact=true,
-        sent=contactLeg and contactLeg.sent,point=contactLeg and contactLeg.point}
+        sent=contactLeg and contactLeg.sent,point=contactLeg and contactLeg.point},
+        prior and not contactLeg and pick or nil
 end
 
 local function contactWithdrawal(at,loss,pick)
     local mode=bot:GetActiveMode()
-    if not loss then loss=visibleOvermatch(at,mode,pick) end
+    local admitted
+    if not loss then loss,admitted=visibleOvermatch(at,mode,pick) end
     if not loss then return end
     if mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM
         and mode~=BOT_MODE_PUSH_TOWER_TOP and mode~=BOT_MODE_PUSH_TOWER_MID
@@ -826,7 +833,9 @@ local function contactWithdrawal(at,loss,pick)
         or step((dx+dy)*k,(dy-dx)*k)
     if not point then return end
     local reason=loss.contact and "visible-overmatch" or "lost-siege-cover"
-    local risk={laneExit={reason=reason,loss=loss,pickedAt=at,
+    local risk={laneExit={reason=reason,loss=loss,
+        pickedAt=admitted and admitted.pickedAt or at,
+        selectionHandoff=admitted and admitted.selectionHandoff or nil,
         destination=point,justSubmitted=hold}}
     if not hold then J.TraceLaneSafety(bot,reason,risk,point) end
     return risk
@@ -1099,8 +1108,19 @@ function Think()
     end
     local proposal=type(selectedRetreat)=="table" and selectedRetreat.breach
     local emergency, risk = X.RetreatDecision(selectedRetreat)
-    if type(receipt)=="table" then receipt.used=true end
     local exit = risk and risk.laneExit
+    if type(selectedRetreat)=="table" and selectedRetreat.reason=="visible-overmatch" then
+        local event
+        if not J.IsFreshRetreatSelection(bot,selectedRetreat,DotaTime()) then
+            event="contact-not-admitted"
+        elseif not exit or exit.reason~="visible-overmatch" then
+            event="contact-released"
+        elseif DotaTime()-selectedRetreat.pickedAt>0.10 then
+            event="contact-first-think-delayed"
+        end
+        if event then J.TraceLaneSafety(bot,event,{laneExit=selectedRetreat},exit and exit.destination) end
+    end
+    if type(receipt)=="table" then receipt.used=true end
     local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
     if selectedRetreat or emergency or exit then
         coveredSwing=nil

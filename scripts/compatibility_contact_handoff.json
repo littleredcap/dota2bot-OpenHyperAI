@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "5851635eb6f52d0e1f4412fc3444af44518d5584",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "bf943e51eaebed2a9148b2900c50fe033937725c0f60b1448f686820c9b677aa",
+      "resultSha256": "0255c868ce9c5218df168a3826553712a7462f08537a73a5561292f3c4ee5a2b",
+      "issues": [
+        "VISIBLE-OVERMATCH / R530 and R531. Reuse one admitted retreat receipt for the first active-mode recheck, with no carryover of terrain, threat, target or commitment decisions."
+      ],
+      "operations": [
+        {
+          "startLine": 3718,
+          "before": [],
+          "after": [
+            "J.IsFreshRetreatSelection=freshRetreatSelection\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "687b8fbbbc1c81480b3a2c5b82c5353f0f4e8240d7a2b98dcbc9c11e7b785b8b",
+      "resultSha256": "ca778dea90d4e3cc64a7beaa8eea083ae76361d3c5f21ab94ae648e241c6ab44",
+      "issues": [
+        "VISIBLE-OVERMATCH / R530 and R531. Reuse one admitted retreat receipt for the first active-mode recheck, with no carryover of terrain, threat, target or commitment decisions."
+      ],
+      "operations": [
+        {
+          "startLine": 38,
+          "before": [],
+          "after": [
+            "    if choice.reason==\"visible-overmatch\" then\r\n",
+            "        J.TraceLaneSafety(bot,\"contact-admitted\",{laneExit=received},received.destination)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 753,
+          "before": [
+            "    local prior=type(pick)==\"table\" and pick.reason==\"visible-overmatch\"\r\n",
+            "        and at>=pick.pickedAt and at-pick.pickedAt<=0.10\r\n"
+          ],
+          "after": [
+            "    -- Admission carries only permission to re-evaluate the first step.\r\n",
+            "    -- Do not carry a target, destination or headcount across callbacks.\r\n",
+            "    local prior=mode==BOT_MODE_TEAM_ROAM and type(pick)==\"table\"\r\n",
+            "        and pick.reason==\"visible-overmatch\" and J.IsFreshRetreatSelection(bot,pick,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 786,
+          "before": [
+            "        sent=contactLeg and contactLeg.sent,point=contactLeg and contactLeg.point}\r\n"
+          ],
+          "after": [
+            "        sent=contactLeg and contactLeg.sent,point=contactLeg and contactLeg.point},\r\n",
+            "        prior and not contactLeg and pick or nil\r\n"
+          ]
+        },
+        {
+          "startLine": 791,
+          "before": [
+            "    if not loss then loss=visibleOvermatch(at,mode,pick) end\r\n"
+          ],
+          "after": [
+            "    local admitted\n",
+            "    if not loss then loss,admitted=visibleOvermatch(at,mode,pick) end\r\n"
+          ]
+        },
+        {
+          "startLine": 828,
+          "before": [
+            "    local risk={laneExit={reason=reason,loss=loss,pickedAt=at,\r\n"
+          ],
+          "after": [
+            "    local risk={laneExit={reason=reason,loss=loss,\r\n",
+            "        pickedAt=admitted and admitted.pickedAt or at,\r\n",
+            "        selectionHandoff=admitted and admitted.selectionHandoff or nil,\r\n"
+          ]
+        },
+        {
+          "startLine": 1101,
+          "before": [],
+          "after": [
+            "    local exit = risk and risk.laneExit\r\n",
+            "    if type(selectedRetreat)==\"table\" and selectedRetreat.reason==\"visible-overmatch\" then\r\n",
+            "        local event\r\n",
+            "        if not J.IsFreshRetreatSelection(bot,selectedRetreat,DotaTime()) then\r\n",
+            "            event=\"contact-not-admitted\"\r\n",
+            "        elseif not exit or exit.reason~=\"visible-overmatch\" then\r\n",
+            "            event=\"contact-released\"\r\n",
+            "        elseif DotaTime()-selectedRetreat.pickedAt>0.10 then\r\n",
+            "            event=\"contact-first-think-delayed\"\r\n",
+            "        end\r\n",
+            "        if event then J.TraceLaneSafety(bot,event,{laneExit=selectedRetreat},exit and exit.destination) end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1102,
+          "before": [
+            "    local exit = risk and risk.laneExit\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

@@ -122,9 +122,171 @@ check("queued movement not yet reflected in action label",function(s)
     s.roam.Think()
     assert(#s.movements()==1)
 end)
-check("stale pending choice never starts a step",function(s)
+-- Only a timely receipt permits one fresh observation at the first Think.
+-- R392 observed a 133 ms first Think. The R530/531 frames below supply
+-- geometry, not the callback timing or the reason for the missing orders.
+local function r531(s)
+    local b=s.bot.v
+    b.name,b.x,b.y,b.hp,b.maxhp="npc_dota_hero_sniper",6451,-746,2500,2675
+    s.clock=1980.067
+    s.place({},{{6056,168,2043},{6104,775,1513},{6158,705,1143},{6042,532,1343}})
+end
+local function advance(s,dt)
+    s.clock,s.game=s.clock+dt,s.game+dt
+end
+local function selected(s)
+    for i=1,100 do
+        local key,val=debug.getupvalue(s.roam.GetDesire,i)
+        if key=="selectedRetreat" then return val end
+    end
+end
+check("R531 first Think at 133ms recomputes the exit under ongoing pressure",function(s)
+    r531(s)
     selectExit(s)
-    s.clock=s.clock+.2
+    advance(s,.133333)
+    s.enemies[1].v.y=164
+    s.roam.Think()
+    assert(#s.movements()==1)
+end)
+check("R531 a changed group still has four against two",function(s)
+    r531(s)
+    selectExit(s)
+    advance(s,.2)
+    s.place({{6243,84,1810}},{{6092,74,1377},{6082,516,1388},{6149,670,894},{6054,192,1283}})
+    s.roam.Think()
+    assert(#s.movements()==1)
+end)
+check("R530 support now in range before Think",function(s)
+    s.bot.v.x,s.bot.v.y=3538,614
+    s.place({{4045,-4959,1595},{1013,676,937}},{{2559,1841,3120},{2649,1592,1135},{3487,635,1552}})
+    selectExit(s)
+    advance(s,.433)
+    s.bot.v.x,s.bot.v.y=3514,725
+    s.place({{4045,-4959,1600},{1160,676,941}},{{2695,1758,3120},{2760,1510,1142},{3483,596,1557}})
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("R531 late mode acceptance cannot revive a bid",function(s)
+    r531(s)
+    assert(s.roam.GetDesire()==1.1)
+    advance(s,.2)
+    s.bot.v.mode=16
+    s.roam.OnStart()
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("no renewal by repeated mode queries",function(s)
+    r531(s)
+    selectExit(s)
+    local pick=selected(s)
+    for _,dt in ipairs({.05,.083333,.05}) do
+        advance(s,dt)
+        assert(s.roam.GetDesire()==1.1)
+        local nextPick=selected(s)
+        assert(nextPick.pickedAt==pick.pickedAt and nextPick.selectionHandoff==pick.selectionHandoff)
+    end
+    s.roam.Think()
+    assert(#s.movements()==1 and pick.selectionHandoff.used)
+end)
+check("active mode without OnStart gets a single receipt during a timely query",function(s)
+    r531(s)
+    assert(s.roam.GetDesire()==1.1)
+    s.bot.v.mode=16
+    advance(s,.05)
+    assert(s.roam.GetDesire()==1.1)
+    local pick=selected(s)
+    advance(s,.133333)
+    s.roam.Think()
+    assert(#s.movements()==1 and pick.selectionHandoff.used)
+end)
+check("active mode without receipt cannot revive stale pending choice",function(s)
+    r531(s)
+    assert(s.roam.GetDesire()==1.1)
+    s.bot.v.mode=16
+    advance(s,.2)
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("delayed recheck releases at end",function(s)
+    r531(s)
+    selectExit(s)
+    s.roam.OnEnd()
+    advance(s,.133333)
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("do not retain invalid movement on delayed recheck",function(s)
+    r531(s)
+    selectExit(s)
+    advance(s,.133333)
+    s.env.IsLocationPassable=function()return false end
+    s.roam.Think()
+    s.env.IsLocationPassable=function()return true end
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("withdrawal yields to new committed offensive shot",function(s)
+    r531(s)
+    selectExit(s)
+    advance(s,.133333)
+    s.bot.v.activity,s.bot.v.cycle=1503,.1
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("never reuse receipt after failed Think",function(s)
+    r531(s)
+    selectExit(s)
+    local pick=selected(s)
+    advance(s,.133333)
+    s.enemies[1].v.hidden,s.enemies[2].v.hidden=true,true
+    s.roam.Think()
+    assert(pick.selectionHandoff.used)
+    s.enemies[1].v.hidden,s.enemies[2].v.hidden=false,false
+    assert(not select(2,s.x.RetreatDecision(pick)))
+    assert(#s.actions==0)
+end)
+check("first delayed Think classified before a single movement",function(s)
+    r531(s)
+    local seen={}
+    s.j.TraceLaneSafety=function(_,key)seen[key]=(seen[key] or 0)+1 end
+    selectExit(s)
+    advance(s,.133333)
+    s.roam.Think()
+    assert(seen["contact-admitted"]==1 and seen["contact-first-think-delayed"]==1)
+    assert(seen["retreat-move-submitted"]==1 and #s.movements()==1)
+end)
+check("cannot reuse another actor's receipt",function(s)
+    r531(s)
+    selectExit(s)
+    selected(s).selectionHandoff.actor=s.enemies[1]
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("unaccepted delayed query cannot turn into a second selection",function(s)
+    r531(s)
+    assert(s.roam.GetDesire()==1.1)
+    advance(s,.133333)
+    s.bot.v.mode=16
+    assert(s.roam.GetDesire()~=1.1)
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("delayed accepted query must still yield a finishing blow",function(s)
+    r531(s)
+    selectExit(s)
+    advance(s,.2)
+    s.bot.v.range=1200
+    s.enemies[1].v.hp=10
+    s.roam.Think()
+    assert(#s.actions==0)
+end)
+check("delayed invalidation cannot reuse old destination",function(s)
+    r531(s)
+    selectExit(s)
+    advance(s,.133333)
+    for _,u in ipairs(s.enemies)do
+        u.v.x,u.v.y=6000,-1150
+    end
     s.roam.Think()
     assert(#s.actions==0)
 end)
