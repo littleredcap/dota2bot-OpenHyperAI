@@ -1,0 +1,8480 @@
+{
+  "code": "5851635eb6f52d0e1f4412fc3444af44518d5584",
+  "rounds": [
+    529,
+    530,
+    531
+  ],
+  "legend": "SDKYWsdkyw = Sniper, Dragon Knight, Wraith King, Shadow Shaman, Warlock. Lowercase = opponents.",
+  "method": "Descriptive only. Review actor identified manually from decision, one hero per contact. HP, allies and visible enemy distances at last visibility frame at or before decision. Distances rounded. margin = enemies within 1600 minus allies incl self within 2400. closeMargin uses 1200 for allies. Over and eligibleGeometry are first margin >= 2 in [frame, decision+4s], latter additionally on enemy half. onlyIfClose marks any frame with margin <2 but closeMargin >=2 on enemy half, even if an earlier/later frame is eligible. No control, immunity, attack mode or path tests. Order includes proposals and submissions in [-0.5,+4], rate limited, not proof of action. progress = change in distance to home for living frames through +4. Dead20 is real death. Before uses past four seconds of hero damage incl controlled units, previous integer-index sample for max hp, prior 20 seconds of global enemy buildings lost and 8 seconds of global allied deaths. nearby uses allied slot numbers within 1600. Not a causal test. Excludes missing actor frame (R529 2166).",
+  "rows": [
+    {
+      "round": 529,
+      "start": 1226.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "W",
+      "initial": {
+        "t": 1225.86667,
+        "hp": 1080,
+        "home": 10962,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 1183,
+          "D": 5694,
+          "K": 9448,
+          "S": 5192
+        },
+        "visible": {
+          "d": 531,
+          "s": 565
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1225.833,
+          18,
+          "4"
+        ],
+        [
+          1227.067,
+          9,
+          "2"
+        ],
+        [
+          1228.167,
+          9,
+          "2"
+        ],
+        [
+          1229.333,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -576,
+      "before": {
+        "t": 1225.467,
+        "maxhp": 1120,
+        "received4": 41,
+        "dealt4": 552,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1294.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 1293.86667,
+        "hp": 966,
+        "home": 12740,
+        "enemyHalf": true,
+        "allies": {
+          "K": 4506,
+          "S": 2544,
+          "W": 5745
+        },
+        "visible": {
+          "d": 445
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": 1297.46667,
+      "eligibleGeometry": 1297.46667,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1294.333,
+          9,
+          "2"
+        ],
+        [
+          1295.567,
+          17,
+          "1"
+        ],
+        [
+          1296.7,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -81,
+      "before": {
+        "t": 1293.467,
+        "maxhp": 1220,
+        "received4": 563,
+        "dealt4": 274,
+        "building20": [
+          [
+            1279.467,
+            "tower2_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 1329.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1328.86667,
+        "hp": 1435,
+        "home": 12449,
+        "enemyHalf": true,
+        "allies": {
+          "D": 7468,
+          "W": 690
+        },
+        "visible": {
+          "d": 8440,
+          "s": 1228,
+          "w": 8685,
+          "y": 8815,
+          "k": 8670
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1328.767,
+          18,
+          "4"
+        ],
+        [
+          1329.8,
+          18,
+          "4"
+        ],
+        [
+          1330.933,
+          18,
+          "4"
+        ],
+        [
+          1331.967,
+          18,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 360,
+      "before": {
+        "t": 1328.467,
+        "maxhp": 1550,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1361.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1360.86667,
+        "hp": 1228,
+        "home": 9321,
+        "enemyHalf": false,
+        "allies": {
+          "Y": 619,
+          "K": 7594,
+          "W": 762
+        },
+        "visible": {
+          "d": 128,
+          "w": 206,
+          "y": 349,
+          "k": 152
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1360.733,
+          2,
+          "4"
+        ],
+        [
+          1361.833,
+          2,
+          "4"
+        ],
+        [
+          1363.0,
+          2,
+          "4"
+        ],
+        [
+          1364.2,
+          2,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -7,
+      "before": {
+        "t": 1360.467,
+        "maxhp": 2570,
+        "received4": 428,
+        "dealt4": 906,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1420.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "W",
+      "initial": {
+        "t": 1419.86667,
+        "hp": 1081,
+        "home": 15006,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 246,
+          "D": 484,
+          "K": 75,
+          "S": 166
+        },
+        "visible": {
+          "s": 893,
+          "w": 861,
+          "k": 911
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1420.3,
+          2,
+          "4"
+        ],
+        [
+          1421.467,
+          2,
+          "4"
+        ],
+        [
+          1422.8,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 293,
+      "before": {
+        "t": 1419.467,
+        "maxhp": 1160,
+        "received4": 173,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1462.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1461.86667,
+        "hp": 1168,
+        "home": 15702,
+        "enemyHalf": true,
+        "allies": {
+          "K": 441,
+          "S": 1033,
+          "W": 633
+        },
+        "visible": {
+          "d": 242,
+          "y": 346
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1462.2,
+          2,
+          "4"
+        ],
+        [
+          1463.233,
+          2,
+          "4"
+        ],
+        [
+          1464.267,
+          2,
+          "4"
+        ],
+        [
+          1465.367,
+          10,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -59,
+      "before": {
+        "t": 1461.467,
+        "maxhp": 2670,
+        "received4": 0,
+        "dealt4": 628,
+        "building20": [
+          [
+            1452.933,
+            "tower3_mid"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1480.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1479.86667,
+        "hp": 930,
+        "home": 15602,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 10448,
+          "S": 756,
+          "W": 382
+        },
+        "visible": {
+          "s": 730,
+          "w": 697,
+          "y": 271
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1479.8,
+          2,
+          "4"
+        ],
+        [
+          1480.8,
+          2,
+          "4"
+        ],
+        [
+          1481.967,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": true,
+      "progress": 2,
+      "before": {
+        "t": 1479.467,
+        "maxhp": 1650,
+        "received4": 982,
+        "dealt4": 54,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1478.4,
+            "D"
+          ]
+        ],
+        "nearby": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1503.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1502.86667,
+        "hp": 615,
+        "home": 14645,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 9988
+        },
+        "visible": {
+          "s": 998
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1502.9,
+          2,
+          "4"
+        ],
+        [
+          1503.933,
+          16,
+          "4"
+        ],
+        [
+          1505.067,
+          16,
+          "4"
+        ],
+        [
+          1506.367,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": -54,
+      "before": {
+        "t": 1502.467,
+        "maxhp": 1815,
+        "received4": 904,
+        "dealt4": 300,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1495.933,
+            "K"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 1573.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1572.86667,
+        "hp": 2393,
+        "home": 11858,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 3353,
+          "K": 3713,
+          "S": 4758,
+          "W": 623
+        },
+        "visible": {
+          "d": 515,
+          "s": 5149
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1573.567,
+          2,
+          "1"
+        ],
+        [
+          1574.6,
+          2,
+          "4"
+        ],
+        [
+          1575.667,
+          2,
+          "4"
+        ],
+        [
+          1576.7,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 0,
+      "before": {
+        "t": 1572.467,
+        "maxhp": 2670,
+        "received4": 264,
+        "dealt4": 705,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1593.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1592.86667,
+        "hp": 1400,
+        "home": 14491,
+        "enemyHalf": true,
+        "allies": {
+          "D": 1087,
+          "K": 4165,
+          "S": 4269,
+          "W": 1223
+        },
+        "visible": {
+          "w": 4878,
+          "y": 1214,
+          "k": 5295
+        },
+        "margin": -2,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1592.533,
+          2,
+          "4"
+        ],
+        [
+          1593.567,
+          2,
+          "4"
+        ],
+        [
+          1594.767,
+          1,
+          "2"
+        ],
+        [
+          1595.967,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": -709,
+      "before": {
+        "t": 1592.467,
+        "maxhp": 1400,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1754.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1753.86667,
+        "hp": 1362,
+        "home": 11858,
+        "enemyHalf": false,
+        "allies": {
+          "D": 14385,
+          "K": 10967,
+          "S": 164,
+          "W": 262
+        },
+        "visible": {
+          "d": 547,
+          "w": 788
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1754.5,
+          2,
+          "4"
+        ],
+        [
+          1755.7,
+          2,
+          "6"
+        ],
+        [
+          1756.933,
+          16,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": 302,
+      "before": {
+        "t": 1753.467,
+        "maxhp": 1440,
+        "received4": 99,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1801.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1800.86667,
+        "hp": 2355,
+        "home": 13869,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 2060,
+          "D": 13298,
+          "K": 5150,
+          "W": 1554
+        },
+        "visible": {
+          "s": 2662,
+          "y": 1323,
+          "k": 6187
+        },
+        "margin": -2,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1801.4,
+          2,
+          "4"
+        ],
+        [
+          1802.633,
+          2,
+          "4"
+        ],
+        [
+          1803.867,
+          2,
+          "6"
+        ],
+        [
+          1804.933,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": false,
+      "progress": 233,
+      "before": {
+        "t": 1800.467,
+        "maxhp": 2355,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1825.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1824.86667,
+        "hp": 2455,
+        "home": 14674,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 608,
+          "D": 9134,
+          "K": 4021,
+          "W": 228
+        },
+        "visible": {
+          "d": 3714,
+          "s": 1383,
+          "w": 3777,
+          "k": 4092
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1824.933,
+          10,
+          "2"
+        ],
+        [
+          1826.0,
+          10,
+          "2"
+        ],
+        [
+          1827.3,
+          2,
+          "4"
+        ],
+        [
+          1828.6,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 685,
+      "before": {
+        "t": 1824.467,
+        "maxhp": 2555,
+        "received4": 189,
+        "dealt4": 148,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1855.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1854.86667,
+        "hp": 2635,
+        "home": 15950,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 606,
+          "D": 7497,
+          "K": 2406,
+          "W": 483
+        },
+        "visible": {
+          "d": 915
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1854.667,
+          2,
+          "1"
+        ],
+        [
+          1855.733,
+          2,
+          "4"
+        ],
+        [
+          1856.733,
+          2,
+          "6"
+        ],
+        [
+          1858.067,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 0,
+      "before": {
+        "t": 1854.467,
+        "maxhp": 2635,
+        "received4": 0,
+        "dealt4": 138,
+        "building20": [
+          [
+            1844.0,
+            "range_rax_mid"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1899.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1898.86667,
+        "hp": 1645,
+        "home": 16188,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 275,
+          "D": 1385,
+          "K": 1046,
+          "W": 1474
+        },
+        "visible": {
+          "s": 892,
+          "y": 1220
+        },
+        "margin": -3,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1899.133,
+          2,
+          "4"
+        ],
+        [
+          1900.2,
+          17,
+          "1"
+        ],
+        [
+          1901.267,
+          17,
+          "1"
+        ],
+        [
+          1902.6,
+          17,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 248,
+      "before": {
+        "t": 1898.467,
+        "maxhp": 2635,
+        "received4": 471,
+        "dealt4": 1059,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          1,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1917.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1916.86667,
+        "hp": 2116,
+        "home": 16109,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 287,
+          "K": 16109,
+          "S": 192,
+          "W": 516
+        },
+        "visible": {
+          "d": 943,
+          "w": 1561,
+          "y": 1614,
+          "k": 606
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1916.767,
+          2,
+          "6"
+        ],
+        [
+          1917.767,
+          2,
+          "6"
+        ],
+        [
+          1918.933,
+          2,
+          "4"
+        ],
+        [
+          1920.133,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 214,
+      "before": {
+        "t": 1916.467,
+        "maxhp": 2830,
+        "received4": 0,
+        "dealt4": 225,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1976.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "W",
+      "initial": {
+        "t": 1975.86667,
+        "hp": 1820,
+        "home": 16272,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 12393,
+          "D": 124,
+          "K": 1918,
+          "S": 9831
+        },
+        "visible": {
+          "d": 2042,
+          "s": 1595,
+          "k": 500
+        },
+        "margin": -1,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1975.7,
+          8,
+          "2"
+        ],
+        [
+          1976.733,
+          2,
+          "4"
+        ],
+        [
+          1977.767,
+          2,
+          "4"
+        ],
+        [
+          1978.867,
+          2,
+          "4"
+        ],
+        [
+          1979.9,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": true,
+      "progress": 17,
+      "before": {
+        "t": 1975.467,
+        "maxhp": 1820,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2122.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 2121.86667,
+        "hp": 3344,
+        "home": 15028,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 6121,
+          "K": 6034,
+          "W": 588
+        },
+        "visible": {
+          "d": 262,
+          "w": 2877,
+          "y": 2995
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2122.0,
+          2,
+          "4"
+        ],
+        [
+          2123.033,
+          2,
+          "4"
+        ],
+        [
+          2124.167,
+          2,
+          "4"
+        ],
+        [
+          2125.267,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -17,
+      "before": {
+        "t": 2121.467,
+        "maxhp": 3490,
+        "received4": 215,
+        "dealt4": 539,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2151.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 2150.86667,
+        "hp": 2527,
+        "home": 14471,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 288,
+          "W": 5636
+        },
+        "visible": {
+          "d": 569
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2151.733,
+          10,
+          "6"
+        ],
+        [
+          2152.833,
+          2,
+          "2"
+        ],
+        [
+          2154.1,
+          13,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": -134,
+      "before": {
+        "t": 2150.467,
+        "maxhp": 2550,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2258.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 2257.86667,
+        "hp": 2050,
+        "home": 7749,
+        "enemyHalf": false,
+        "allies": {
+          "D": 1941,
+          "S": 7749,
+          "W": 173
+        },
+        "visible": {
+          "s": 2483
+        },
+        "margin": -3,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2257.833,
+          1,
+          "2"
+        ],
+        [
+          2259.134,
+          2,
+          "4"
+        ],
+        [
+          2260.2,
+          2,
+          "4"
+        ],
+        [
+          2261.2,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 2290,
+      "before": {
+        "t": 2257.467,
+        "maxhp": 2050,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [
+          [
+            2240.4,
+            "tower4"
+          ]
+        ],
+        "allyLoss8": [
+          [
+            2252.0,
+            "Y"
+          ]
+        ],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2345.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 2344.86667,
+        "hp": 3030,
+        "home": 16153,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 5929,
+          "K": 906,
+          "S": 545,
+          "W": 962
+        },
+        "visible": {
+          "w": 2527,
+          "k": 2423
+        },
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2345.3,
+          10,
+          "4"
+        ],
+        [
+          2346.367,
+          2,
+          "4"
+        ],
+        [
+          2347.433,
+          2,
+          "4"
+        ],
+        [
+          2348.567,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 423,
+      "before": {
+        "t": 2344.467,
+        "maxhp": 3030,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1249.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1248.86667,
+        "hp": 1621,
+        "home": 14923,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 3864,
+          "K": 9228,
+          "S": 8922
+        },
+        "visible": {
+          "w": 631
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": 1251.46667,
+      "eligibleGeometry": 1251.46667,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1248.733,
+          17,
+          "2"
+        ],
+        [
+          1249.967,
+          17,
+          "2"
+        ],
+        [
+          1251.3,
+          1,
+          "2"
+        ],
+        [
+          1252.4,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -65,
+      "before": {
+        "t": 1248.467,
+        "maxhp": 2010,
+        "received4": 255,
+        "dealt4": 145,
+        "building20": [
+          [
+            1244.267,
+            "tower2_top"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 1312.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 1311.86667,
+        "hp": 1500,
+        "home": 14455,
+        "enemyHalf": true,
+        "allies": {
+          "D": 12517,
+          "K": 7103,
+          "W": 7901
+        },
+        "visible": {
+          "s": 6864,
+          "k": 718
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": 1314.26667,
+      "eligibleGeometry": 1314.26667,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1311.633,
+          2,
+          "6"
+        ],
+        [
+          1312.667,
+          2,
+          "4"
+        ],
+        [
+          1313.733,
+          2,
+          "4"
+        ],
+        [
+          1314.733,
+          2,
+          "4"
+        ],
+        [
+          1315.867,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 257,
+      "before": {
+        "t": 1311.467,
+        "maxhp": 1500,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 1410.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1409.86667,
+        "hp": 1260,
+        "home": 15459,
+        "enemyHalf": true,
+        "allies": {
+          "D": 155,
+          "K": 1088,
+          "S": 774,
+          "W": 1241
+        },
+        "visible": {
+          "y": 1681
+        },
+        "margin": -5,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1410.367,
+          9,
+          "2"
+        ],
+        [
+          1411.733,
+          9,
+          "2"
+        ],
+        [
+          1412.9,
+          9,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -1302,
+      "before": {
+        "t": 1409.467,
+        "maxhp": 1260,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1,
+          2,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1475.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1474.86667,
+        "hp": 476,
+        "home": 15407,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 10770,
+          "K": 517,
+          "S": 777,
+          "W": 513
+        },
+        "visible": {
+          "s": 1639,
+          "w": 516,
+          "k": 164
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1475.2,
+          2,
+          "4"
+        ],
+        [
+          1476.3,
+          2,
+          "4"
+        ],
+        [
+          1477.433,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -18,
+      "before": {
+        "t": 1474.467,
+        "maxhp": 2470,
+        "received4": 485,
+        "dealt4": 268,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1524.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1523.86667,
+        "hp": 159,
+        "home": 12113,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 6521
+        },
+        "visible": {},
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1524.7,
+          9,
+          "4"
+        ],
+        [
+          1525.7,
+          4,
+          "2"
+        ],
+        [
+          1526.867,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -284,
+      "before": {
+        "t": 1523.467,
+        "maxhp": 2220,
+        "received4": 51,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 1617.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1616.86667,
+        "hp": 506,
+        "home": 14320,
+        "enemyHalf": true,
+        "allies": {
+          "D": 1351,
+          "K": 1840,
+          "S": 1838,
+          "W": 1652
+        },
+        "visible": {
+          "s": 1009,
+          "w": 7179,
+          "k": 7442
+        },
+        "margin": -4,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1617.2,
+          9,
+          "1"
+        ],
+        [
+          1618.333,
+          4,
+          "2"
+        ],
+        [
+          1619.433,
+          4,
+          "2"
+        ],
+        [
+          1620.5,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -497,
+      "before": {
+        "t": 1616.467,
+        "maxhp": 1400,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1634.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1633.86667,
+        "hp": 2900,
+        "home": 15577,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 15683,
+          "K": 98,
+          "S": 844,
+          "W": 393
+        },
+        "visible": {
+          "d": 935,
+          "s": 1238
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1634.0,
+          9,
+          "4"
+        ],
+        [
+          1635.2,
+          9,
+          "4"
+        ],
+        [
+          1636.3,
+          2,
+          "4"
+        ],
+        [
+          1637.5,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 42,
+      "before": {
+        "t": 1633.467,
+        "maxhp": 2930,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [
+          [
+            1633.467,
+            "melee_rax_mid"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1651.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 1650.86667,
+        "hp": 1701,
+        "home": 14758,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 12452,
+          "K": 631
+        },
+        "visible": {
+          "d": 1040,
+          "s": 1190,
+          "k": 639
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": 1651.06667,
+      "eligibleGeometry": 1651.06667,
+      "onlyIfClose": null,
+      "order": [
+        [
+          1651.2,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          1651.333,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ],
+        [
+          1652.433,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          1652.5,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ],
+        [
+          1654.333,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          1654.333,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ]
+      ],
+      "modes": [
+        [
+          1650.533,
+          2,
+          "4"
+        ],
+        [
+          1651.833,
+          16,
+          "2"
+        ],
+        [
+          1652.833,
+          16,
+          "2"
+        ],
+        [
+          1653.833,
+          16,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -1460,
+      "before": {
+        "t": 1650.467,
+        "maxhp": 2100,
+        "received4": 165,
+        "dealt4": 1288,
+        "building20": [
+          [
+            1633.467,
+            "melee_rax_mid"
+          ]
+        ],
+        "allyLoss8": [
+          [
+            1645.133,
+            "W"
+          ]
+        ],
+        "nearby": [
+          2
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1821.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 1820.86667,
+        "hp": 1621,
+        "home": 14795,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 4239,
+          "D": 6269,
+          "S": 4281,
+          "W": 4272
+        },
+        "visible": {
+          "s": 4192,
+          "w": 1534,
+          "k": 749
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": 1821.46667,
+      "eligibleGeometry": 1821.46667,
+      "onlyIfClose": null,
+      "order": [
+        [
+          1821.433,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          1821.5,
+          "retreat-move-submitted",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          1821.433,
+          2,
+          "4"
+        ],
+        [
+          1822.533,
+          17,
+          "2"
+        ],
+        [
+          1823.867,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -977,
+      "before": {
+        "t": 1820.467,
+        "maxhp": 1870,
+        "received4": 362,
+        "dealt4": 572,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 1880.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 1879.86667,
+        "hp": 1385,
+        "home": 16135,
+        "enemyHalf": true,
+        "allies": {
+          "D": 3160,
+          "K": 256,
+          "S": 464,
+          "W": 201
+        },
+        "visible": {
+          "y": 2676,
+          "k": 1241
+        },
+        "margin": -3,
+        "closeMargin": -3
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1879.733,
+          9,
+          "4"
+        ],
+        [
+          1880.733,
+          9,
+          "4"
+        ],
+        [
+          1882.0,
+          9,
+          "4"
+        ],
+        [
+          1883.0,
+          8,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -210,
+      "before": {
+        "t": 1879.467,
+        "maxhp": 1620,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1911.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1910.86667,
+        "hp": 3,
+        "home": 15219,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 1181,
+          "D": 1722,
+          "S": 1772,
+          "W": 1327
+        },
+        "visible": {
+          "w": 2830,
+          "y": 2485,
+          "k": 2629
+        },
+        "margin": -5,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1911.2,
+          4,
+          "2"
+        ],
+        [
+          1912.267,
+          4,
+          "1"
+        ],
+        [
+          1913.3,
+          4,
+          "1"
+        ],
+        [
+          1914.333,
+          4,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": -15219,
+      "before": {
+        "t": 1910.467,
+        "maxhp": 2470,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1948.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1947.86667,
+        "hp": 189,
+        "home": 16026,
+        "enemyHalf": true,
+        "allies": {
+          "D": 1411,
+          "K": 9727,
+          "S": 377,
+          "W": 1559
+        },
+        "visible": {},
+        "margin": -4,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1948.567,
+          4,
+          "2"
+        ],
+        [
+          1949.933,
+          16,
+          "1"
+        ],
+        [
+          1951.133,
+          16,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": -327,
+      "before": {
+        "t": 1947.467,
+        "maxhp": 1700,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 1980.5,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1980.46667,
+        "hp": 3388,
+        "home": 16463,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 11573,
+          "K": 78,
+          "S": 9867,
+          "W": 104
+        },
+        "visible": {
+          "d": 780,
+          "s": 915,
+          "w": 1587,
+          "y": 1233,
+          "k": 185
+        },
+        "margin": 2,
+        "closeMargin": 2
+      },
+      "over": 1980.46667,
+      "eligibleGeometry": 1980.46667,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1980.0,
+          2,
+          "4"
+        ],
+        [
+          1981.2,
+          2,
+          "4"
+        ],
+        [
+          1982.467,
+          2,
+          "2"
+        ],
+        [
+          1983.633,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -48,
+      "before": {
+        "t": 1980.467,
+        "maxhp": 3690,
+        "received4": 338,
+        "dealt4": 1065,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2034.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 2033.86667,
+        "hp": 1364,
+        "home": 16421,
+        "enemyHalf": true,
+        "allies": {
+          "S": 367
+        },
+        "visible": {
+          "d": 1723,
+          "s": 1403,
+          "y": 662,
+          "k": 1664
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": 2034.26667,
+      "eligibleGeometry": 2034.26667,
+      "onlyIfClose": null,
+      "order": [
+        [
+          2034.633,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          2036.9,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          2036.9,
+          "retreat-move-submitted",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          2033.967,
+          2,
+          "1"
+        ],
+        [
+          2035.033,
+          16,
+          "1"
+        ],
+        [
+          2036.3,
+          10,
+          "2"
+        ],
+        [
+          2037.533,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 12,
+      "before": {
+        "t": 2033.467,
+        "maxhp": 1700,
+        "received4": 0,
+        "dealt4": 112,
+        "building20": [
+          [
+            2032.133,
+            "tower3_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          0
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2035.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "S",
+      "initial": {
+        "t": 2034.86667,
+        "hp": 2456,
+        "home": 16119,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 407
+        },
+        "visible": {
+          "d": 1365,
+          "s": 1421,
+          "y": 886,
+          "k": 779
+        },
+        "margin": 2,
+        "closeMargin": 2
+      },
+      "over": 2034.86667,
+      "eligibleGeometry": 2034.86667,
+      "onlyIfClose": null,
+      "order": [
+        [
+          2035.267,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          2035.267,
+          "retreat-move-submitted",
+          "visible-overmatch"
+        ],
+        [
+          2038.0,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          2038.067,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          2038.067,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ]
+      ],
+      "modes": [
+        [
+          2035.5,
+          16,
+          "2"
+        ],
+        [
+          2036.533,
+          16,
+          "2"
+        ],
+        [
+          2037.7,
+          2,
+          "6"
+        ],
+        [
+          2038.833,
+          16,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -556,
+      "before": {
+        "t": 2034.467,
+        "maxhp": 2655,
+        "received4": 195,
+        "dealt4": 481,
+        "building20": [
+          [
+            2032.133,
+            "tower3_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2129.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 2128.86667,
+        "hp": 2049,
+        "home": 14942,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 4686,
+          "K": 4432,
+          "W": 1466
+        },
+        "visible": {
+          "d": 415,
+          "s": 150,
+          "k": 176
+        },
+        "margin": 1,
+        "closeMargin": 2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": 2128.86667,
+      "order": [],
+      "modes": [
+        [
+          2129.5,
+          4,
+          "1"
+        ],
+        [
+          2130.7,
+          16,
+          "4"
+        ],
+        [
+          2131.867,
+          4,
+          "1"
+        ],
+        [
+          2132.967,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -650,
+      "before": {
+        "t": 2128.467,
+        "maxhp": 3490,
+        "received4": 790,
+        "dealt4": 591,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2185.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "K",
+      "initial": {
+        "t": 2184.86667,
+        "hp": 1847,
+        "home": 10846,
+        "enemyHalf": false,
+        "allies": {
+          "S": 6556,
+          "W": 5307
+        },
+        "visible": {
+          "d": 10057,
+          "y": 2426
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2185.1,
+          17,
+          "6"
+        ],
+        [
+          2186.233,
+          17,
+          "4"
+        ],
+        [
+          2187.567,
+          17,
+          "4"
+        ],
+        [
+          2188.7,
+          17,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 62,
+      "before": {
+        "t": 2184.467,
+        "maxhp": 2050,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 2226.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 2225.86667,
+        "hp": 1010,
+        "home": 12593,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 8144,
+          "D": 10096,
+          "W": 7328
+        },
+        "visible": {
+          "d": 727,
+          "s": 7854
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2225.667,
+          9,
+          "4"
+        ],
+        [
+          2226.667,
+          8,
+          "4"
+        ],
+        [
+          2227.967,
+          4,
+          "2"
+        ],
+        [
+          2229.0,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": 311,
+      "before": {
+        "t": 2225.467,
+        "maxhp": 2715,
+        "received4": 112,
+        "dealt4": 142,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 2237.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 2236.86667,
+        "hp": 1539,
+        "home": 8275,
+        "enemyHalf": false,
+        "allies": {
+          "D": 4257,
+          "S": 6409,
+          "W": 1626
+        },
+        "visible": {
+          "s": 3182,
+          "k": 2780
+        },
+        "margin": -2,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2236.5,
+          10,
+          "4"
+        ],
+        [
+          2237.867,
+          10,
+          "2"
+        ],
+        [
+          2238.9,
+          10,
+          "4"
+        ],
+        [
+          2239.933,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 221,
+      "before": {
+        "t": 2236.467,
+        "maxhp": 1760,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 529,
+      "start": 2358.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 2357.86667,
+        "hp": 1739,
+        "home": 16102,
+        "enemyHalf": true,
+        "allies": {
+          "Y": 2981,
+          "K": 1208
+        },
+        "visible": {
+          "s": 2005,
+          "w": 1696,
+          "y": 1476
+        },
+        "margin": -1,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2357.8,
+          16,
+          "6"
+        ],
+        [
+          2358.933,
+          2,
+          "4"
+        ],
+        [
+          2360.1,
+          2,
+          "4"
+        ],
+        [
+          2361.267,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 62,
+      "before": {
+        "t": 2357.467,
+        "maxhp": 2755,
+        "received4": 0,
+        "dealt4": 1085,
+        "building20": [],
+        "allyLoss8": [
+          [
+            2350.933,
+            "W"
+          ],
+          [
+            2353.333,
+            "D"
+          ]
+        ],
+        "nearby": [
+          2
+        ]
+      }
+    },
+    {
+      "round": 529,
+      "start": 2371.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 2370.86667,
+        "hp": 1720,
+        "home": 14237,
+        "enemyHalf": true,
+        "allies": {
+          "S": 2483
+        },
+        "visible": {
+          "s": 2381,
+          "y": 2838
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [
+        [
+          2371.367,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          2371.467,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ],
+        [
+          2372.5,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          2372.5,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ],
+        [
+          2373.634,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          2373.634,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ],
+        [
+          2374.667,
+          "lost-siege-cover",
+          "lost-siege-cover"
+        ],
+        [
+          2374.767,
+          "retreat-move-submitted",
+          "lost-siege-cover"
+        ]
+      ],
+      "modes": [
+        [
+          2371.367,
+          10,
+          "2"
+        ],
+        [
+          2372.634,
+          16,
+          "2"
+        ],
+        [
+          2373.8,
+          16,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -1117,
+      "before": {
+        "t": 2370.467,
+        "maxhp": 1720,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1200.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1199.93333,
+        "hp": 1486,
+        "home": 10488,
+        "enemyHalf": true,
+        "allies": {
+          "W": 929,
+          "S": 128,
+          "D": 633,
+          "Y": 761
+        },
+        "visible": {},
+        "margin": -5,
+        "closeMargin": -5
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1200.233,
+          2,
+          "2"
+        ],
+        [
+          1201.433,
+          2,
+          "4"
+        ],
+        [
+          1201.767,
+          2,
+          "4"
+        ],
+        [
+          1202.867,
+          2,
+          "4"
+        ],
+        [
+          1203.267,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 140,
+      "before": {
+        "t": 1199.933,
+        "maxhp": 1490,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1258.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1257.93333,
+        "hp": 1180,
+        "home": 5546,
+        "enemyHalf": false,
+        "allies": {
+          "W": 173,
+          "K": 237,
+          "S": 6396
+        },
+        "visible": {
+          "y": 2211,
+          "w": 253,
+          "d": 1961
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1257.567,
+          2,
+          "4"
+        ],
+        [
+          1258.567,
+          2,
+          "4"
+        ],
+        [
+          1259.933,
+          2,
+          "4"
+        ],
+        [
+          1260.933,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": false,
+      "progress": 0,
+      "before": {
+        "t": 1257.933,
+        "maxhp": 1180,
+        "received4": 0,
+        "dealt4": 209,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1344.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1343.93333,
+        "hp": 1675,
+        "home": 12017,
+        "enemyHalf": true,
+        "allies": {
+          "W": 963,
+          "K": 14449,
+          "S": 13453,
+          "Y": 60
+        },
+        "visible": {
+          "y": 755,
+          "k": 535
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1343.6,
+          2,
+          "4"
+        ],
+        [
+          1344.833,
+          2,
+          "4"
+        ],
+        [
+          1345.833,
+          2,
+          "4"
+        ],
+        [
+          1347.067,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": false,
+      "progress": -331,
+      "before": {
+        "t": 1343.933,
+        "maxhp": 1870,
+        "received4": 24,
+        "dealt4": 286,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1450.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1449.93333,
+        "hp": 1476,
+        "home": 12471,
+        "enemyHalf": true,
+        "allies": {
+          "W": 836,
+          "K": 8917,
+          "S": 5517,
+          "Y": 746
+        },
+        "visible": {
+          "s": 349,
+          "d": 15208
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1449.833,
+          2,
+          "4"
+        ],
+        [
+          1450.967,
+          2,
+          "4"
+        ],
+        [
+          1452.133,
+          2,
+          "4"
+        ],
+        [
+          1453.3,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 74,
+      "before": {
+        "t": 1449.933,
+        "maxhp": 1870,
+        "received4": 80,
+        "dealt4": 449,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1466.5,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "W",
+      "initial": {
+        "t": 1466.33333,
+        "hp": 1260,
+        "home": 11817,
+        "enemyHalf": false,
+        "allies": {
+          "K": 11218,
+          "S": 4979,
+          "D": 754,
+          "Y": 400
+        },
+        "visible": {
+          "y": 13224,
+          "w": 984,
+          "k": 605
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1466.533,
+          8,
+          "2"
+        ],
+        [
+          1467.7,
+          2,
+          "1"
+        ],
+        [
+          1469.0,
+          2,
+          "4"
+        ],
+        [
+          1470.067,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 26,
+      "before": {
+        "t": 1465.933,
+        "maxhp": 1260,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1525.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1524.93333,
+        "hp": 1870,
+        "home": 5917,
+        "enemyHalf": false,
+        "allies": {
+          "W": 2422,
+          "K": 8196,
+          "S": 4560,
+          "Y": 163
+        },
+        "visible": {
+          "y": 9356,
+          "w": 7312,
+          "d": 1209
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1525.5,
+          16,
+          "4"
+        ],
+        [
+          1526.667,
+          16,
+          "1"
+        ],
+        [
+          1527.7,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 677,
+      "before": {
+        "t": 1524.933,
+        "maxhp": 1870,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1583.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 1582.93333,
+        "hp": 1320,
+        "home": 12426,
+        "enemyHalf": true,
+        "allies": {
+          "W": 314,
+          "K": 349,
+          "S": 7845,
+          "D": 232
+        },
+        "visible": {
+          "y": 13502,
+          "s": 583,
+          "k": 519
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1582.867,
+          2,
+          "4"
+        ],
+        [
+          1583.9,
+          17,
+          "2"
+        ],
+        [
+          1585.033,
+          17,
+          "2"
+        ],
+        [
+          1586.033,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -34,
+      "before": {
+        "t": 1582.933,
+        "maxhp": 1320,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1685.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "S",
+      "initial": {
+        "t": 1684.93333,
+        "hp": 1980,
+        "home": 5043,
+        "enemyHalf": false,
+        "allies": {
+          "W": 425,
+          "K": 1846,
+          "D": 5041,
+          "Y": 3772
+        },
+        "visible": {
+          "y": 1241,
+          "s": 1973,
+          "w": 1443,
+          "d": 1088,
+          "k": 1089
+        },
+        "margin": 1,
+        "closeMargin": 2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1685.5,
+          2,
+          "2"
+        ],
+        [
+          1686.6,
+          2,
+          "1"
+        ],
+        [
+          1687.7,
+          2,
+          "4"
+        ],
+        [
+          1688.767,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": true,
+      "progress": 36,
+      "before": {
+        "t": 1684.933,
+        "maxhp": 1980,
+        "received4": 0,
+        "dealt4": 255,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1703.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1702.93333,
+        "hp": 1344,
+        "home": 4813,
+        "enemyHalf": false,
+        "allies": {
+          "W": 477,
+          "S": 917,
+          "D": 3630
+        },
+        "visible": {
+          "s": 1086,
+          "w": 1332,
+          "d": 854,
+          "k": 1175
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": 1704.33333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1703.067,
+          2,
+          "4"
+        ],
+        [
+          1704.333,
+          2,
+          "6"
+        ],
+        [
+          1705.433,
+          19,
+          "2"
+        ],
+        [
+          1706.467,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -436,
+      "before": {
+        "t": 1702.933,
+        "maxhp": 1360,
+        "received4": 64,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1698.0,
+            "K"
+          ]
+        ],
+        "nearby": [
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1742.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1741.93333,
+        "hp": 1400,
+        "home": 9082,
+        "enemyHalf": false,
+        "allies": {
+          "W": 2064,
+          "K": 6453,
+          "D": 1509
+        },
+        "visible": {
+          "s": 1534,
+          "k": 10970
+        },
+        "margin": -2,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1742.633,
+          8,
+          "2"
+        ],
+        [
+          1743.833,
+          8,
+          "2"
+        ],
+        [
+          1744.867,
+          8,
+          "2"
+        ],
+        [
+          1745.933,
+          8,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": 695,
+      "before": {
+        "t": 1741.933,
+        "maxhp": 1400,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1799.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1798.93333,
+        "hp": 500,
+        "home": 10412,
+        "enemyHalf": false,
+        "allies": {
+          "W": 527,
+          "S": 1490,
+          "D": 10307,
+          "Y": 359
+        },
+        "visible": {
+          "y": 2116,
+          "w": 2286,
+          "d": 612,
+          "k": 14289
+        },
+        "margin": -3,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1798.567,
+          1,
+          "2"
+        ],
+        [
+          1799.7,
+          4,
+          "2"
+        ],
+        [
+          1800.9,
+          2,
+          "6"
+        ],
+        [
+          1802.067,
+          1,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -763,
+      "before": {
+        "t": 1798.933,
+        "maxhp": 1650,
+        "received4": 226,
+        "dealt4": 108,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1823.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1822.93333,
+        "hp": 2060,
+        "home": 9326,
+        "enemyHalf": false,
+        "allies": {
+          "K": 756,
+          "D": 2348,
+          "Y": 533
+        },
+        "visible": {
+          "w": 1360
+        },
+        "margin": -3,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1822.733,
+          2,
+          "4"
+        ],
+        [
+          1824.0,
+          2,
+          "4"
+        ],
+        [
+          1825.3,
+          2,
+          "4"
+        ],
+        [
+          1826.567,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 98,
+      "before": {
+        "t": 1822.933,
+        "maxhp": 2060,
+        "received4": 0,
+        "dealt4": 300,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1906.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 1905.93333,
+        "hp": 1270,
+        "home": 12546,
+        "enemyHalf": true,
+        "allies": {
+          "W": 432,
+          "K": 8106,
+          "S": 2756
+        },
+        "visible": {
+          "y": 1364,
+          "w": 1628
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1906.1,
+          16,
+          "4"
+        ],
+        [
+          1907.333,
+          9,
+          "2"
+        ],
+        [
+          1908.5,
+          9,
+          "2"
+        ],
+        [
+          1909.533,
+          9,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -495,
+      "before": {
+        "t": 1905.933,
+        "maxhp": 1540,
+        "received4": 0,
+        "dealt4": 230,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1898.6,
+            "D"
+          ]
+        ],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1966.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "W",
+      "initial": {
+        "t": 1965.93333,
+        "hp": 1600,
+        "home": 11788,
+        "enemyHalf": true,
+        "allies": {
+          "K": 9080,
+          "D": 5195,
+          "Y": 10986
+        },
+        "visible": {
+          "s": 9296,
+          "w": 9461,
+          "d": 9428
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1965.667,
+          2,
+          "4"
+        ],
+        [
+          1966.667,
+          2,
+          "4"
+        ],
+        [
+          1967.667,
+          2,
+          "4"
+        ],
+        [
+          1968.833,
+          2,
+          "4"
+        ],
+        [
+          1969.867,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": -112,
+      "before": {
+        "t": 1965.933,
+        "maxhp": 1600,
+        "received4": 0,
+        "dealt4": 307,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 2035.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 2034.93333,
+        "hp": 2178,
+        "home": 3221,
+        "enemyHalf": false,
+        "allies": {
+          "W": 392,
+          "D": 10287,
+          "Y": 187
+        },
+        "visible": {
+          "y": 595,
+          "s": 1315,
+          "w": 668,
+          "d": 744
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2034.533,
+          2,
+          "4"
+        ],
+        [
+          2035.634,
+          2,
+          "4"
+        ],
+        [
+          2036.8,
+          2,
+          "6"
+        ],
+        [
+          2037.833,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": false,
+      "progress": -353,
+      "before": {
+        "t": 2034.933,
+        "maxhp": 2675,
+        "received4": 500,
+        "dealt4": 189,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 2124.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 2123.93333,
+        "hp": 1920,
+        "home": 15474,
+        "enemyHalf": true,
+        "allies": {
+          "W": 621,
+          "S": 1389,
+          "D": 511,
+          "Y": 480
+        },
+        "visible": {},
+        "margin": -5,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2124.533,
+          17,
+          "2"
+        ],
+        [
+          2125.7,
+          17,
+          "2"
+        ],
+        [
+          2127.0,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -333,
+      "before": {
+        "t": 2123.933,
+        "maxhp": 1940,
+        "received4": 27,
+        "dealt4": 138,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 2143.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "S",
+      "initial": {
+        "t": 2142.93333,
+        "hp": 2320,
+        "home": 14638,
+        "enemyHalf": true,
+        "allies": {
+          "K": 227
+        },
+        "visible": {
+          "s": 1270,
+          "d": 785,
+          "k": 12492
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2143.567,
+          2,
+          "6"
+        ],
+        [
+          2144.7,
+          2,
+          "4"
+        ],
+        [
+          2145.867,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -317,
+      "before": {
+        "t": 2142.933,
+        "maxhp": 2655,
+        "received4": 406,
+        "dealt4": 1228,
+        "building20": [
+          [
+            2129.333,
+            "tower2_bot"
+          ]
+        ],
+        "allyLoss8": [
+          [
+            2138.8,
+            "D"
+          ],
+          [
+            2140.0,
+            "W"
+          ]
+        ],
+        "nearby": [
+          2
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 2245.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 2244.93333,
+        "hp": 2140,
+        "home": 10609,
+        "enemyHalf": true,
+        "allies": {
+          "W": 397,
+          "D": 162,
+          "Y": 188
+        },
+        "visible": {},
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2244.733,
+          9,
+          "2"
+        ],
+        [
+          2245.8,
+          2,
+          "6"
+        ],
+        [
+          2246.833,
+          2,
+          "4"
+        ],
+        [
+          2247.833,
+          2,
+          "4"
+        ],
+        [
+          2248.833,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": -451,
+      "before": {
+        "t": 2244.933,
+        "maxhp": 2140,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 2282.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 2281.93333,
+        "hp": 2752,
+        "home": 12734,
+        "enemyHalf": true,
+        "allies": {
+          "W": 161,
+          "K": 73,
+          "S": 8776,
+          "Y": 121
+        },
+        "visible": {
+          "y": 600,
+          "s": 1136
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2281.9,
+          9,
+          "4"
+        ],
+        [
+          2282.967,
+          2,
+          "4"
+        ],
+        [
+          2284.134,
+          2,
+          "4"
+        ],
+        [
+          2285.167,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": 139,
+      "before": {
+        "t": 2281.933,
+        "maxhp": 2830,
+        "received4": 199,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 2374.5,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 2374.33333,
+        "hp": 1457,
+        "home": 12666,
+        "enemyHalf": true,
+        "allies": {
+          "W": 11772,
+          "K": 3396,
+          "S": 9951,
+          "D": 2003
+        },
+        "visible": {
+          "y": 1796,
+          "s": 610,
+          "w": 4691
+        },
+        "margin": -1,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2374.7,
+          2,
+          "6"
+        ],
+        [
+          2375.8,
+          2,
+          "6"
+        ],
+        [
+          2376.933,
+          2,
+          "6"
+        ],
+        [
+          2378.2,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": false,
+      "progress": -197,
+      "before": {
+        "t": 2373.933,
+        "maxhp": 2095,
+        "received4": 779,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1237.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1236.93333,
+        "hp": 1810,
+        "home": 9227,
+        "enemyHalf": false,
+        "allies": {
+          "W": 3912,
+          "K": 3904,
+          "S": 10054,
+          "Y": 3956
+        },
+        "visible": {},
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": 1238.93333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1237.3,
+          8,
+          "4"
+        ],
+        [
+          1238.467,
+          8,
+          "4"
+        ],
+        [
+          1239.8,
+          4,
+          "2"
+        ],
+        [
+          1240.9,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -466,
+      "before": {
+        "t": 1236.933,
+        "maxhp": 1810,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1266.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1265.93333,
+        "hp": 1299,
+        "home": 5320,
+        "enemyHalf": false,
+        "allies": {
+          "W": 247,
+          "S": 5457,
+          "Y": 172
+        },
+        "visible": {
+          "y": 1190,
+          "s": 1974,
+          "d": 911
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1266.0,
+          2,
+          "4"
+        ],
+        [
+          1267.1,
+          2,
+          "4"
+        ],
+        [
+          1268.4,
+          4,
+          "2"
+        ],
+        [
+          1269.6,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -215,
+      "before": {
+        "t": 1265.933,
+        "maxhp": 1490,
+        "received4": 547,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1267.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "W",
+      "initial": {
+        "t": 1266.93333,
+        "hp": 860,
+        "home": 5525,
+        "enemyHalf": false,
+        "allies": {
+          "K": 247,
+          "S": 5664,
+          "Y": 223
+        },
+        "visible": {
+          "y": 1132,
+          "d": 621
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1266.767,
+          2,
+          "1"
+        ],
+        [
+          1267.767,
+          4,
+          "1"
+        ],
+        [
+          1268.8,
+          4,
+          "1"
+        ],
+        [
+          1269.967,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -24,
+      "before": {
+        "t": 1266.933,
+        "maxhp": 1220,
+        "received4": 600,
+        "dealt4": 210,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1362.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "W",
+      "initial": {
+        "t": 1361.93333,
+        "hp": 300,
+        "home": 12432,
+        "enemyHalf": true,
+        "allies": {
+          "K": 13112,
+          "S": 13539,
+          "D": 443,
+          "Y": 328
+        },
+        "visible": {
+          "y": 787,
+          "d": 607
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1362.567,
+          2,
+          "4"
+        ],
+        [
+          1363.8,
+          2,
+          "1"
+        ],
+        [
+          1364.867,
+          4,
+          "2"
+        ],
+        [
+          1365.933,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 546,
+      "before": {
+        "t": 1361.933,
+        "maxhp": 1220,
+        "received4": 369,
+        "dealt4": 236,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1381.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1380.93333,
+        "hp": 304,
+        "home": 12162,
+        "enemyHalf": false,
+        "allies": {
+          "K": 14244,
+          "S": 14306,
+          "D": 1607
+        },
+        "visible": {
+          "y": 14641,
+          "d": 14469
+        },
+        "margin": -2,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1380.833,
+          17,
+          "2"
+        ],
+        [
+          1382.033,
+          16,
+          "1"
+        ],
+        [
+          1383.067,
+          16,
+          "1"
+        ],
+        [
+          1384.1,
+          16,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": -12071,
+      "before": {
+        "t": 1380.933,
+        "maxhp": 1260,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [
+          [
+            1379.2,
+            "tower1_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1385.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "K",
+      "initial": {
+        "t": 1384.93333,
+        "hp": 650,
+        "home": 13480,
+        "enemyHalf": true,
+        "allies": {
+          "S": 1039,
+          "D": 12127,
+          "Y": 13565
+        },
+        "visible": {
+          "y": 538,
+          "d": 408,
+          "k": 970
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": 1387.53333,
+      "eligibleGeometry": 1387.53333,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1384.8,
+          8,
+          "2"
+        ],
+        [
+          1386.067,
+          4,
+          "2"
+        ],
+        [
+          1387.1,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -637,
+      "before": {
+        "t": 1384.933,
+        "maxhp": 1610,
+        "received4": 647,
+        "dealt4": 193,
+        "building20": [
+          [
+            1379.2,
+            "tower1_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          0
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1387.8,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1387.73333,
+        "hp": 1480,
+        "home": 12941,
+        "enemyHalf": true,
+        "allies": {
+          "K": 932,
+          "D": 12717,
+          "Y": 13038
+        },
+        "visible": {
+          "y": 1029,
+          "w": 1376,
+          "d": 1077,
+          "k": 1314
+        },
+        "margin": 2,
+        "closeMargin": 2
+      },
+      "over": 1387.73333,
+      "eligibleGeometry": 1387.73333,
+      "onlyIfClose": 1391.13333,
+      "order": [
+        [
+          1387.767,
+          "visible-overmatch",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          1388.3,
+          2,
+          "6"
+        ],
+        [
+          1389.433,
+          17,
+          "2"
+        ],
+        [
+          1390.633,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -244,
+      "before": {
+        "t": 1386.933,
+        "maxhp": 1480,
+        "received4": 0,
+        "dealt4": 1133,
+        "building20": [
+          [
+            1379.2,
+            "tower1_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          2
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1463.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1462.93333,
+        "hp": 1596,
+        "home": 12009,
+        "enemyHalf": false,
+        "allies": {
+          "W": 607,
+          "K": 10462,
+          "S": 5531,
+          "Y": 453
+        },
+        "visible": {
+          "y": 13763,
+          "d": 2365
+        },
+        "margin": -3,
+        "closeMargin": -3
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1462.6,
+          8,
+          "2"
+        ],
+        [
+          1463.633,
+          8,
+          "2"
+        ],
+        [
+          1464.933,
+          8,
+          "2"
+        ],
+        [
+          1466.133,
+          8,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 136,
+      "before": {
+        "t": 1462.933,
+        "maxhp": 1870,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1591.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "Y",
+      "initial": {
+        "t": 1590.93333,
+        "hp": 394,
+        "home": 12101,
+        "enemyHalf": false,
+        "allies": {
+          "W": 886,
+          "K": 236,
+          "S": 8359,
+          "D": 590
+        },
+        "visible": {
+          "s": 1226,
+          "w": 1384,
+          "k": 250
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1590.567,
+          16,
+          "1"
+        ],
+        [
+          1591.767,
+          4,
+          "2"
+        ],
+        [
+          1592.833,
+          2,
+          "4"
+        ],
+        [
+          1593.967,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -284,
+      "before": {
+        "t": 1590.933,
+        "maxhp": 1320,
+        "received4": 660,
+        "dealt4": 272,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1602.8,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 1602.73333,
+        "hp": 1280,
+        "home": 12411,
+        "enemyHalf": true,
+        "allies": {
+          "W": 500,
+          "S": 8403
+        },
+        "visible": {
+          "y": 263,
+          "s": 197,
+          "w": 284,
+          "d": 368
+        },
+        "margin": 2,
+        "closeMargin": 2
+      },
+      "over": 1602.73333,
+      "eligibleGeometry": 1602.73333,
+      "onlyIfClose": null,
+      "order": [
+        [
+          1602.7,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          1602.8,
+          "retreat-move-submitted",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          1603.067,
+          16,
+          "2"
+        ],
+        [
+          1604.067,
+          4,
+          "2"
+        ],
+        [
+          1605.267,
+          4,
+          "2"
+        ],
+        [
+          1606.433,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -658,
+      "before": {
+        "t": 1601.933,
+        "maxhp": 1650,
+        "received4": 266,
+        "dealt4": 359,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1598.133,
+            "Y"
+          ],
+          [
+            1602.533,
+            "D"
+          ]
+        ],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1698.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 1697.93333,
+        "hp": 1178,
+        "home": 5355,
+        "enemyHalf": false,
+        "allies": {
+          "W": 994,
+          "K": 1198,
+          "D": 3476,
+          "Y": 2031
+        },
+        "visible": {
+          "y": 2078,
+          "s": 1145,
+          "w": 646,
+          "d": 496,
+          "k": 840
+        },
+        "margin": 0,
+        "closeMargin": 1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1697.5,
+          2,
+          "4"
+        ],
+        [
+          1698.667,
+          2,
+          "4"
+        ],
+        [
+          1699.9,
+          4,
+          "2"
+        ],
+        [
+          1701.067,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -973,
+      "before": {
+        "t": 1697.933,
+        "maxhp": 1980,
+        "received4": 427,
+        "dealt4": 1649,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1710.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "W",
+      "initial": {
+        "t": 1709.93333,
+        "hp": 620,
+        "home": 4433,
+        "enemyHalf": false,
+        "allies": {
+          "D": 4378,
+          "Y": 971
+        },
+        "visible": {
+          "s": 1582,
+          "w": 2388
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1709.567,
+          1,
+          "2"
+        ],
+        [
+          1710.867,
+          2,
+          "4"
+        ],
+        [
+          1711.867,
+          2,
+          "4"
+        ],
+        [
+          1712.867,
+          2,
+          "4"
+        ],
+        [
+          1713.867,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 15,
+      "before": {
+        "t": 1709.933,
+        "maxhp": 1360,
+        "received4": 355,
+        "dealt4": 479,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1704.333,
+            "S"
+          ]
+        ],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1759.6,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 1759.53333,
+        "hp": 2240,
+        "home": 9691,
+        "enemyHalf": false,
+        "allies": {
+          "W": 2898,
+          "K": 4625,
+          "Y": 906
+        },
+        "visible": {
+          "y": 5762,
+          "w": 5575,
+          "k": 12384
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1759.533,
+          16,
+          "6"
+        ],
+        [
+          1760.633,
+          17,
+          "1"
+        ],
+        [
+          1761.9,
+          17,
+          "1"
+        ],
+        [
+          1763.0,
+          8,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -3447,
+      "before": {
+        "t": 1758.933,
+        "maxhp": 2240,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1775.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1774.93333,
+        "hp": 837,
+        "home": 5649,
+        "enemyHalf": false,
+        "allies": {
+          "W": 7830,
+          "K": 4504,
+          "S": 3917,
+          "Y": 7993
+        },
+        "visible": {
+          "y": 444,
+          "w": 636,
+          "d": 8369
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1774.967,
+          8,
+          "4"
+        ],
+        [
+          1776.1,
+          2,
+          "2"
+        ],
+        [
+          1777.433,
+          8,
+          "2"
+        ],
+        [
+          1778.5,
+          8,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": 129,
+      "before": {
+        "t": 1774.933,
+        "maxhp": 2240,
+        "received4": 455,
+        "dealt4": 702,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1815.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 1814.93333,
+        "hp": 1153,
+        "home": 10371,
+        "enemyHalf": false,
+        "allies": {
+          "S": 687,
+          "D": 6403,
+          "Y": 317
+        },
+        "visible": {
+          "w": 922,
+          "k": 366
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1815.3,
+          2,
+          "4"
+        ],
+        [
+          1816.4,
+          2,
+          "4"
+        ],
+        [
+          1817.667,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 91,
+      "before": {
+        "t": 1814.933,
+        "maxhp": 1710,
+        "received4": 502,
+        "dealt4": 73,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1812.667,
+            "W"
+          ]
+        ],
+        "nearby": [
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1834.7,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1834.53333,
+        "hp": 226,
+        "home": 6539,
+        "enemyHalf": false,
+        "allies": {
+          "S": 4357,
+          "D": 3101
+        },
+        "visible": {
+          "s": 4783
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1834.967,
+          4,
+          "1"
+        ],
+        [
+          1835.967,
+          16,
+          "1"
+        ],
+        [
+          1837.1,
+          16,
+          "1"
+        ],
+        [
+          1838.233,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -6433,
+      "before": {
+        "t": 1833.933,
+        "maxhp": 1540,
+        "received4": 63,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1866.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1865.93333,
+        "hp": 1660,
+        "home": 12315,
+        "enemyHalf": false,
+        "allies": {
+          "W": 11367,
+          "S": 13044,
+          "Y": 8170
+        },
+        "visible": {
+          "d": 174
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1866.633,
+          8,
+          "2"
+        ],
+        [
+          1867.733,
+          8,
+          "1"
+        ],
+        [
+          1868.833,
+          8,
+          "1"
+        ],
+        [
+          1869.833,
+          19,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -134,
+      "before": {
+        "t": 1865.933,
+        "maxhp": 2180,
+        "received4": 307,
+        "dealt4": 0,
+        "building20": [
+          [
+            1863.067,
+            "tower1_top"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1921.77,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 1921.73333,
+        "hp": 2575,
+        "home": 12955,
+        "enemyHalf": true,
+        "allies": {
+          "W": 2526,
+          "K": 5596
+        },
+        "visible": {
+          "y": 1714,
+          "s": 2072,
+          "w": 56,
+          "d": 1570,
+          "k": 1322
+        },
+        "margin": 2,
+        "closeMargin": 2
+      },
+      "over": 1921.73333,
+      "eligibleGeometry": 1921.73333,
+      "onlyIfClose": 1922.13333,
+      "order": [
+        [
+          1921.767,
+          "visible-overmatch",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          1922.1,
+          16,
+          "1"
+        ],
+        [
+          1923.167,
+          2,
+          "4"
+        ],
+        [
+          1924.2,
+          2,
+          "4"
+        ],
+        [
+          1925.567,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 48,
+      "before": {
+        "t": 1920.933,
+        "maxhp": 2575,
+        "received4": 60,
+        "dealt4": 984,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1914.733,
+            "Y"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 1926.17,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "W",
+      "initial": {
+        "t": 1926.13333,
+        "hp": 1092,
+        "home": 11863,
+        "enemyHalf": true,
+        "allies": {
+          "K": 5574,
+          "S": 1297
+        },
+        "visible": {
+          "y": 2061,
+          "s": 1526,
+          "w": 1228,
+          "d": 1378,
+          "k": 1390
+        },
+        "margin": 2,
+        "closeMargin": 3
+      },
+      "over": 1926.13333,
+      "eligibleGeometry": 1926.13333,
+      "onlyIfClose": null,
+      "order": [
+        [
+          1926.1,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          1926.167,
+          "retreat-move-submitted",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          1926.1,
+          2,
+          "4"
+        ],
+        [
+          1927.233,
+          16,
+          "2"
+        ],
+        [
+          1928.233,
+          2,
+          "4"
+        ],
+        [
+          1929.467,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -837,
+      "before": {
+        "t": 1925.933,
+        "maxhp": 1560,
+        "received4": 0,
+        "dealt4": 364,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          0
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 1975.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "K",
+      "initial": {
+        "t": 1974.93333,
+        "hp": 1710,
+        "home": 10265,
+        "enemyHalf": false,
+        "allies": {
+          "W": 8699,
+          "D": 9653,
+          "Y": 7696
+        },
+        "visible": {},
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": 1977.93333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1975.233,
+          17,
+          "2"
+        ],
+        [
+          1976.3,
+          17,
+          "4"
+        ],
+        [
+          1977.467,
+          1,
+          "6"
+        ],
+        [
+          1978.7,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 824,
+      "before": {
+        "t": 1974.933,
+        "maxhp": 1710,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 530,
+      "start": 2131.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "K",
+      "initial": {
+        "t": 2130.93333,
+        "hp": 427,
+        "home": 15253,
+        "enemyHalf": true,
+        "allies": {
+          "W": 340,
+          "S": 669,
+          "D": 306,
+          "Y": 137
+        },
+        "visible": {
+          "y": 367,
+          "s": 1081,
+          "d": 1036
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2131.5,
+          2,
+          "4"
+        ],
+        [
+          2132.634,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -37,
+      "before": {
+        "t": 2130.933,
+        "maxhp": 2040,
+        "received4": 1434,
+        "dealt4": 115,
+        "building20": [
+          [
+            2129.333,
+            "tower2_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "round": 530,
+      "start": 2311.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 2310.93333,
+        "hp": 132,
+        "home": 13028,
+        "enemyHalf": true,
+        "allies": {
+          "K": 385,
+          "S": 650,
+          "Y": 150
+        },
+        "visible": {},
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2310.767,
+          4,
+          "2"
+        ],
+        [
+          2311.867,
+          8,
+          "2"
+        ],
+        [
+          2312.933,
+          8,
+          "2"
+        ],
+        [
+          2313.933,
+          8,
+          "1"
+        ],
+        [
+          2314.933,
+          8,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -266,
+      "before": {
+        "t": 2310.933,
+        "maxhp": 3630,
+        "received4": 659,
+        "dealt4": 0,
+        "building20": [
+          [
+            2308.667,
+            "tower2_mid"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          2,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1200.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1199.93333,
+        "hp": 1550,
+        "home": 10559,
+        "enemyHalf": true,
+        "allies": {
+          "W": 343,
+          "D": 3361,
+          "S": 737,
+          "Y": 7813
+        },
+        "visible": {
+          "y": 566
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1200.633,
+          2,
+          "6"
+        ],
+        [
+          1201.667,
+          9,
+          "4"
+        ],
+        [
+          1202.833,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 669,
+      "before": {
+        "t": 1199.333,
+        "maxhp": 1550,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1222.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1221.93333,
+        "hp": 1747,
+        "home": 10445,
+        "enemyHalf": true,
+        "allies": {
+          "W": 132,
+          "K": 1352,
+          "S": 573,
+          "Y": 6509
+        },
+        "visible": {
+          "s": 1316,
+          "k": 1549,
+          "y": 2224
+        },
+        "margin": -2,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1222.0,
+          2,
+          "4"
+        ],
+        [
+          1223.267,
+          2,
+          "4"
+        ],
+        [
+          1224.5,
+          2,
+          "4"
+        ],
+        [
+          1225.767,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 851,
+      "before": {
+        "t": 1221.333,
+        "maxhp": 1870,
+        "received4": 162,
+        "dealt4": 0,
+        "building20": [
+          [
+            1220.8,
+            "tower1_mid"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1262.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 1261.93333,
+        "hp": 1730,
+        "home": 13273,
+        "enemyHalf": true,
+        "allies": {
+          "W": 12525,
+          "K": 13293,
+          "S": 900,
+          "Y": 2305
+        },
+        "visible": {
+          "d": 781,
+          "k": 916
+        },
+        "margin": -1,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": 1263.93333,
+      "order": [],
+      "modes": [
+        [
+          1262.567,
+          2,
+          "6"
+        ],
+        [
+          1263.7,
+          2,
+          "4"
+        ],
+        [
+          1264.867,
+          19,
+          "2"
+        ],
+        [
+          1265.933,
+          19,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": 519,
+      "before": {
+        "t": 1261.333,
+        "maxhp": 1930,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [
+          [
+            1261.333,
+            "tower1_bot"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1382.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1381.93333,
+        "hp": 1195,
+        "home": 10304,
+        "enemyHalf": true,
+        "allies": {
+          "W": 106,
+          "D": 2648,
+          "K": 227,
+          "S": 433
+        },
+        "visible": {
+          "w": 6908,
+          "s": 1076,
+          "y": 5878
+        },
+        "margin": -3,
+        "closeMargin": -3
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1382.367,
+          9,
+          "2"
+        ],
+        [
+          1383.633,
+          2,
+          "4"
+        ],
+        [
+          1384.633,
+          2,
+          "6"
+        ],
+        [
+          1385.733,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 389,
+      "before": {
+        "t": 1381.333,
+        "maxhp": 1220,
+        "received4": 92,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1406.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 1405.93333,
+        "hp": 1718,
+        "home": 13140,
+        "enemyHalf": true,
+        "allies": {
+          "W": 143,
+          "K": 149,
+          "S": 990,
+          "Y": 55
+        },
+        "visible": {
+          "w": 218
+        },
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1406.5,
+          2,
+          "4"
+        ],
+        [
+          1407.867,
+          2,
+          "4"
+        ],
+        [
+          1409.2,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 162,
+      "before": {
+        "t": 1405.333,
+        "maxhp": 1670,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1423.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 1422.93333,
+        "hp": 1610,
+        "home": 12994,
+        "enemyHalf": true,
+        "allies": {
+          "D": 388,
+          "S": 693
+        },
+        "visible": {
+          "d": 193,
+          "k": 215
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1422.733,
+          4,
+          "2"
+        ],
+        [
+          1423.9,
+          2,
+          "4"
+        ],
+        [
+          1425.2,
+          2,
+          "4"
+        ],
+        [
+          1426.3,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 117,
+      "before": {
+        "t": 1422.333,
+        "maxhp": 1610,
+        "received4": 119,
+        "dealt4": 195,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1417.4,
+            "Y"
+          ],
+          [
+            1418.333,
+            "W"
+          ]
+        ],
+        "nearby": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1525.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1524.93333,
+        "hp": 1117,
+        "home": 9523,
+        "enemyHalf": false,
+        "allies": {
+          "W": 1339,
+          "D": 6169,
+          "S": 1012,
+          "Y": 1218
+        },
+        "visible": {
+          "w": 97,
+          "y": 343
+        },
+        "margin": -2,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1524.933,
+          2,
+          "1"
+        ],
+        [
+          1526.1,
+          2,
+          "1"
+        ],
+        [
+          1527.267,
+          2,
+          "4"
+        ],
+        [
+          1528.467,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 0,
+      "before": {
+        "t": 1524.333,
+        "maxhp": 1510,
+        "received4": 396,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1567.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1566.93333,
+        "hp": 1770,
+        "home": 13566,
+        "enemyHalf": true,
+        "allies": {
+          "W": 258,
+          "D": 571,
+          "S": 438,
+          "Y": 205
+        },
+        "visible": {
+          "s": 2371
+        },
+        "margin": -5,
+        "closeMargin": -5
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1567.033,
+          8,
+          "2"
+        ],
+        [
+          1568.333,
+          8,
+          "4"
+        ],
+        [
+          1569.5,
+          8,
+          "4"
+        ],
+        [
+          1570.2,
+          8,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 750,
+      "before": {
+        "t": 1566.333,
+        "maxhp": 1770,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          1,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1608.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1607.93333,
+        "hp": 1890,
+        "home": 14850,
+        "enemyHalf": true,
+        "allies": {
+          "W": 254,
+          "K": 1164,
+          "S": 7151,
+          "Y": 1400
+        },
+        "visible": {
+          "w": 840,
+          "d": 8735,
+          "k": 8512,
+          "y": 542
+        },
+        "margin": -2,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1608.233,
+          2,
+          "4"
+        ],
+        [
+          1609.233,
+          2,
+          "4"
+        ],
+        [
+          1610.3,
+          2,
+          "4"
+        ],
+        [
+          1611.567,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 243,
+      "before": {
+        "t": 1607.333,
+        "maxhp": 2010,
+        "received4": 64,
+        "dealt4": 500,
+        "building20": [
+          [
+            1589.6,
+            "tower2_top"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1644.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1643.93333,
+        "hp": 1976,
+        "home": 11814,
+        "enemyHalf": true,
+        "allies": {
+          "W": 239,
+          "D": 3110,
+          "K": 297,
+          "Y": 11214
+        },
+        "visible": {
+          "d": 907,
+          "k": 5126
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1644.333,
+          2,
+          "6"
+        ],
+        [
+          1645.467,
+          2,
+          "4"
+        ],
+        [
+          1646.7,
+          2,
+          "4"
+        ],
+        [
+          1647.9,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 0,
+      "before": {
+        "t": 1643.333,
+        "maxhp": 1920,
+        "received4": 112,
+        "dealt4": 505,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1762.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1761.93333,
+        "hp": 2113,
+        "home": 8057,
+        "enemyHalf": false,
+        "allies": {
+          "W": 7029,
+          "D": 6559,
+          "K": 12350,
+          "Y": 9120
+        },
+        "visible": {
+          "d": 12443,
+          "k": 6445
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1762.4,
+          2,
+          "4"
+        ],
+        [
+          1763.4,
+          2,
+          "4"
+        ],
+        [
+          1764.667,
+          2,
+          "4"
+        ],
+        [
+          1765.967,
+          2,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": 191,
+      "before": {
+        "t": 1761.333,
+        "maxhp": 2140,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 1775.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 1774.93333,
+        "hp": 2170,
+        "home": 9310,
+        "enemyHalf": false,
+        "allies": {
+          "W": 482,
+          "K": 7470,
+          "S": 6238,
+          "Y": 6908
+        },
+        "visible": {
+          "w": 798,
+          "d": 7313,
+          "k": 58
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1775.5,
+          2,
+          "4"
+        ],
+        [
+          1776.767,
+          2,
+          "4"
+        ],
+        [
+          1777.9,
+          2,
+          "4"
+        ],
+        [
+          1778.933,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": true,
+      "progress": 42,
+      "before": {
+        "t": 1774.333,
+        "maxhp": 2170,
+        "received4": 12,
+        "dealt4": 295,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1826.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 1825.93333,
+        "hp": 1173,
+        "home": 8127,
+        "enemyHalf": false,
+        "allies": {
+          "S": 5226,
+          "Y": 129
+        },
+        "visible": {
+          "d": 267
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1825.933,
+          1,
+          "4"
+        ],
+        [
+          1827.033,
+          1,
+          "4"
+        ],
+        [
+          1828.333,
+          10,
+          "2"
+        ],
+        [
+          1829.433,
+          1,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -639,
+      "before": {
+        "t": 1825.333,
+        "maxhp": 2470,
+        "received4": 671,
+        "dealt4": 148,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1903.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 1902.93333,
+        "hp": 2299,
+        "home": 6309,
+        "enemyHalf": false,
+        "allies": {
+          "W": 873,
+          "K": 3884,
+          "S": 998,
+          "Y": 996
+        },
+        "visible": {},
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1902.767,
+          2,
+          "1"
+        ],
+        [
+          1904.0,
+          2,
+          "4"
+        ],
+        [
+          1905.033,
+          2,
+          "4"
+        ],
+        [
+          1906.133,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": 428,
+      "before": {
+        "t": 1902.333,
+        "maxhp": 2150,
+        "received4": 180,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1970.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 1969.93333,
+        "hp": 2928,
+        "home": 15026,
+        "enemyHalf": true,
+        "allies": {
+          "W": 512,
+          "K": 54,
+          "S": 897,
+          "Y": 482
+        },
+        "visible": {
+          "d": 862
+        },
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1969.767,
+          10,
+          "4"
+        ],
+        [
+          1970.833,
+          10,
+          "4"
+        ],
+        [
+          1971.967,
+          2,
+          "4"
+        ],
+        [
+          1973.233,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 39,
+      "before": {
+        "t": 1969.333,
+        "maxhp": 2950,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2104.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 2103.93333,
+        "hp": 2489,
+        "home": 11690,
+        "enemyHalf": false,
+        "allies": {
+          "W": 178,
+          "K": 5086,
+          "S": 13237
+        },
+        "visible": {
+          "y": 648
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2104.1,
+          2,
+          "4"
+        ],
+        [
+          2105.233,
+          2,
+          "4"
+        ],
+        [
+          2106.333,
+          2,
+          "4"
+        ],
+        [
+          2107.567,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 46,
+      "before": {
+        "t": 2103.333,
+        "maxhp": 2450,
+        "received4": 219,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2164.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 2163.93333,
+        "hp": 1453,
+        "home": 6977,
+        "enemyHalf": false,
+        "allies": {
+          "S": 1252,
+          "Y": 1524
+        },
+        "visible": {
+          "w": 313,
+          "s": 691,
+          "y": 102
+        },
+        "margin": 0,
+        "closeMargin": 2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2163.6,
+          2,
+          "4"
+        ],
+        [
+          2164.6,
+          2,
+          "1"
+        ],
+        [
+          2165.867,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": 15,
+      "before": {
+        "t": 2163.333,
+        "maxhp": 2710,
+        "received4": 837,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2226.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "D",
+      "initial": {
+        "t": 2225.93333,
+        "hp": 2810,
+        "home": 11760,
+        "enemyHalf": true,
+        "allies": {
+          "W": 445,
+          "K": 2981,
+          "S": 5329,
+          "Y": 632
+        },
+        "visible": {},
+        "margin": -3,
+        "closeMargin": -3
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2225.833,
+          10,
+          "2"
+        ],
+        [
+          2226.933,
+          10,
+          "2"
+        ],
+        [
+          2228.067,
+          10,
+          "2"
+        ],
+        [
+          2229.134,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": 996,
+      "before": {
+        "t": 2225.333,
+        "maxhp": 2810,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2251.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "D",
+      "initial": {
+        "t": 2250.93333,
+        "hp": 2588,
+        "home": 14971,
+        "enemyHalf": true,
+        "allies": {
+          "W": 293,
+          "K": 60,
+          "S": 9225,
+          "Y": 264
+        },
+        "visible": {
+          "w": 516,
+          "d": 1083
+        },
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2251.033,
+          2,
+          "4"
+        ],
+        [
+          2252.1,
+          10,
+          "4"
+        ],
+        [
+          2253.4,
+          2,
+          "1"
+        ],
+        [
+          2254.567,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": true,
+      "progress": -61,
+      "before": {
+        "t": 2250.333,
+        "maxhp": 3410,
+        "received4": 14,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2344.0,
+      "choice": "fight",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 2343.93333,
+        "hp": 1541,
+        "home": 7592,
+        "enemyHalf": false,
+        "allies": {
+          "W": 6864,
+          "D": 315,
+          "K": 6539,
+          "S": 11598
+        },
+        "visible": {
+          "w": 484,
+          "k": 9887
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": 2346.53333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2343.933,
+          2,
+          "6"
+        ],
+        [
+          2345.033,
+          2,
+          "4"
+        ],
+        [
+          2346.033,
+          4,
+          "1"
+        ],
+        [
+          2347.2,
+          16,
+          "1"
+        ]
+      ],
+      "dead20": true,
+      "progress": -10,
+      "before": {
+        "t": 2343.333,
+        "maxhp": 1620,
+        "received4": 83,
+        "dealt4": 20,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2378.0,
+      "choice": "fight",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 2377.93333,
+        "hp": 2755,
+        "home": 6724,
+        "enemyHalf": false,
+        "allies": {},
+        "visible": {
+          "s": 1451
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2378.2,
+          13,
+          "2"
+        ],
+        [
+          2379.533,
+          2,
+          "4"
+        ],
+        [
+          2380.8,
+          2,
+          "4"
+        ],
+        [
+          2381.933,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": true,
+      "progress": -240,
+      "before": {
+        "t": 2377.333,
+        "maxhp": 2755,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [
+          [
+            2375.533,
+            "K"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 1215.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1214.93333,
+        "hp": 226,
+        "home": 10607,
+        "enemyHalf": true,
+        "allies": {
+          "W": 471,
+          "D": 496,
+          "S": 372,
+          "Y": 6751
+        },
+        "visible": {
+          "k": 1417
+        },
+        "margin": -3,
+        "closeMargin": -3
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1215.133,
+          17,
+          "2"
+        ],
+        [
+          1216.367,
+          2,
+          "4"
+        ],
+        [
+          1217.4,
+          4,
+          "2"
+        ],
+        [
+          1218.767,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -328,
+      "before": {
+        "t": 1214.333,
+        "maxhp": 1550,
+        "received4": 827,
+        "dealt4": 113,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1251.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1250.93333,
+        "hp": 1018,
+        "home": 13786,
+        "enemyHalf": true,
+        "allies": {
+          "W": 10451,
+          "D": 3346,
+          "K": 14083,
+          "S": 3942
+        },
+        "visible": {
+          "d": 423
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1251.467,
+          10,
+          "4"
+        ],
+        [
+          1252.467,
+          17,
+          "1"
+        ],
+        [
+          1253.467,
+          17,
+          "2"
+        ],
+        [
+          1254.467,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -245,
+      "before": {
+        "t": 1250.333,
+        "maxhp": 1220,
+        "received4": 0,
+        "dealt4": 165,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 1273.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "Y",
+      "initial": {
+        "t": 1272.93333,
+        "hp": 615,
+        "home": 13245,
+        "enemyHalf": true,
+        "allies": {
+          "W": 1553,
+          "K": 12977,
+          "S": 707
+        },
+        "visible": {
+          "w": 1317,
+          "d": 471,
+          "k": 1024,
+          "y": 1113
+        },
+        "margin": 1,
+        "closeMargin": 2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": 1272.93333,
+      "order": [],
+      "modes": [
+        [
+          1272.567,
+          2,
+          "4"
+        ],
+        [
+          1273.6,
+          16,
+          "1"
+        ],
+        [
+          1274.667,
+          16,
+          "1"
+        ],
+        [
+          1275.833,
+          16,
+          "1"
+        ],
+        [
+          1276.867,
+          2,
+          "1"
+        ]
+      ],
+      "dead20": true,
+      "progress": 0,
+      "before": {
+        "t": 1272.333,
+        "maxhp": 1220,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [
+          [
+            1261.333,
+            "tower1_bot"
+          ]
+        ],
+        "allyLoss8": [
+          [
+            1271.867,
+            "D"
+          ]
+        ],
+        "nearby": [
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1281.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 1280.93333,
+        "hp": 1431,
+        "home": 12864,
+        "enemyHalf": true,
+        "allies": {
+          "W": 1184,
+          "K": 9445
+        },
+        "visible": {
+          "w": 937,
+          "k": 1025,
+          "y": 1061
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1281.033,
+          2,
+          "4"
+        ],
+        [
+          1282.133,
+          2,
+          "4"
+        ],
+        [
+          1283.3,
+          2,
+          "4"
+        ],
+        [
+          1284.467,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 69,
+      "before": {
+        "t": 1280.333,
+        "maxhp": 1480,
+        "received4": 168,
+        "dealt4": 712,
+        "building20": [
+          [
+            1261.333,
+            "tower1_bot"
+          ]
+        ],
+        "allyLoss8": [
+          [
+            1280.733,
+            "Y"
+          ]
+        ],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1320.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 1319.93333,
+        "hp": 1870,
+        "home": 11308,
+        "enemyHalf": false,
+        "allies": {
+          "K": 4063,
+          "Y": 196
+        },
+        "visible": {
+          "w": 1550,
+          "s": 1302,
+          "k": 1240
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": 1321.53333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1319.8,
+          2,
+          "4"
+        ],
+        [
+          1320.833,
+          2,
+          "4"
+        ],
+        [
+          1321.833,
+          2,
+          "6"
+        ],
+        [
+          1322.933,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 417,
+      "before": {
+        "t": 1319.333,
+        "maxhp": 1870,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1327.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1326.93333,
+        "hp": 1141,
+        "home": 11359,
+        "enemyHalf": false,
+        "allies": {
+          "W": 10751,
+          "D": 488,
+          "K": 2170
+        },
+        "visible": {
+          "w": 1015,
+          "s": 1077,
+          "k": 596,
+          "y": 801
+        },
+        "margin": 1,
+        "closeMargin": 2
+      },
+      "over": 1327.33333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1327.067,
+          13,
+          "2"
+        ],
+        [
+          1328.333,
+          4,
+          "2"
+        ],
+        [
+          1329.533,
+          17,
+          "2"
+        ],
+        [
+          1330.567,
+          17,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -458,
+      "before": {
+        "t": 1326.333,
+        "maxhp": 1220,
+        "received4": 102,
+        "dealt4": 419,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1438.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "K",
+      "initial": {
+        "t": 1437.93333,
+        "hp": 1383,
+        "home": 12680,
+        "enemyHalf": true,
+        "allies": {},
+        "visible": {
+          "s": 5224
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1437.967,
+          17,
+          "2"
+        ],
+        [
+          1438.967,
+          17,
+          "2"
+        ],
+        [
+          1440.0,
+          2,
+          "4"
+        ],
+        [
+          1441.3,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -473,
+      "before": {
+        "t": 1437.333,
+        "maxhp": 1710,
+        "received4": 0,
+        "dealt4": 54,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1432.8,
+            "S"
+          ],
+          [
+            1433.667,
+            "D"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 1590.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1589.93333,
+        "hp": 1460,
+        "home": 13968,
+        "enemyHalf": true,
+        "allies": {
+          "W": 613,
+          "D": 716,
+          "K": 1356,
+          "Y": 573
+        },
+        "visible": {
+          "d": 10652
+        },
+        "margin": -5,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1590.5,
+          9,
+          "2"
+        ],
+        [
+          1591.667,
+          9,
+          "2"
+        ],
+        [
+          1592.967,
+          16,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": -616,
+      "before": {
+        "t": 1589.333,
+        "maxhp": 1620,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [
+          [
+            1589.6,
+            "tower2_top"
+          ]
+        ],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1625.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1624.93333,
+        "hp": 200,
+        "home": 14224,
+        "enemyHalf": true,
+        "allies": {
+          "W": 688,
+          "D": 1159,
+          "K": 807,
+          "S": 3157
+        },
+        "visible": {},
+        "margin": -4,
+        "closeMargin": -4
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1625.333,
+          4,
+          "2"
+        ],
+        [
+          1626.6,
+          4,
+          "2"
+        ],
+        [
+          1627.767,
+          4,
+          "1"
+        ],
+        [
+          1628.8,
+          16,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": -962,
+      "before": {
+        "t": 1624.333,
+        "maxhp": 1360,
+        "received4": 324,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1651.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1650.93333,
+        "hp": 69,
+        "home": 11902,
+        "enemyHalf": true,
+        "allies": {
+          "D": 2937,
+          "S": 429,
+          "Y": 9475
+        },
+        "visible": {
+          "s": 1206
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1651.333,
+          4,
+          "2"
+        ],
+        [
+          1652.467,
+          4,
+          "2"
+        ],
+        [
+          1653.5,
+          4,
+          "1"
+        ],
+        [
+          1654.833,
+          4,
+          "1"
+        ]
+      ],
+      "dead20": false,
+      "progress": -808,
+      "before": {
+        "t": 1650.333,
+        "maxhp": 1870,
+        "received4": 280,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1650.4,
+            "W"
+          ]
+        ],
+        "nearby": [
+          0
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1664.5,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 1664.33333,
+        "hp": 286,
+        "home": 12622,
+        "enemyHalf": true,
+        "allies": {
+          "D": 260,
+          "K": 12622,
+          "Y": 6312
+        },
+        "visible": {},
+        "margin": -2,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1664.6,
+          4,
+          "2"
+        ],
+        [
+          1665.8,
+          4,
+          "2"
+        ],
+        [
+          1666.933,
+          4,
+          "2"
+        ],
+        [
+          1668.033,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -1385,
+      "before": {
+        "t": 1664.333,
+        "maxhp": 2260,
+        "received4": 0,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1783.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "W",
+      "initial": {
+        "t": 1782.93333,
+        "hp": 832,
+        "home": 9170,
+        "enemyHalf": false,
+        "allies": {
+          "D": 223,
+          "K": 6063,
+          "S": 5181,
+          "Y": 5978
+        },
+        "visible": {
+          "d": 7310,
+          "k": 372,
+          "y": 4331
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1783.233,
+          2,
+          "4"
+        ],
+        [
+          1784.4,
+          4,
+          "2"
+        ],
+        [
+          1785.767,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -47,
+      "before": {
+        "t": 1782.333,
+        "maxhp": 1360,
+        "received4": 512,
+        "dealt4": 183,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1802.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "Y",
+      "initial": {
+        "t": 1801.93333,
+        "hp": 1301,
+        "home": 11479,
+        "enemyHalf": false,
+        "allies": {
+          "K": 3023,
+          "S": 11550
+        },
+        "visible": {
+          "d": 322,
+          "k": 7288
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1801.633,
+          10,
+          "2"
+        ],
+        [
+          1802.933,
+          10,
+          "1"
+        ],
+        [
+          1803.933,
+          4,
+          "2"
+        ],
+        [
+          1804.933,
+          4,
+          "2"
+        ],
+        [
+          1805.967,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": false,
+      "progress": -839,
+      "before": {
+        "t": 1801.333,
+        "maxhp": 1400,
+        "received4": 118,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1794.533,
+            "D"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 1830.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "K",
+      "initial": {
+        "t": 1829.93333,
+        "hp": 530,
+        "home": 7488,
+        "enemyHalf": false,
+        "allies": {
+          "S": 4887,
+          "Y": 411
+        },
+        "visible": {
+          "d": 360
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1830.5,
+          1,
+          "2"
+        ],
+        [
+          1831.767,
+          4,
+          "2"
+        ],
+        [
+          1832.8,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -1325,
+      "before": {
+        "t": 1829.333,
+        "maxhp": 2470,
+        "received4": 539,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 1980.1,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 1979.93333,
+        "hp": 2483,
+        "home": 14858,
+        "enemyHalf": true,
+        "allies": {},
+        "visible": {
+          "w": 1342,
+          "s": 1560,
+          "d": 995,
+          "y": 1480
+        },
+        "margin": 3,
+        "closeMargin": 3
+      },
+      "over": 1979.93333,
+      "eligibleGeometry": 1979.93333,
+      "onlyIfClose": null,
+      "order": [
+        [
+          1980.067,
+          "visible-overmatch",
+          "visible-overmatch"
+        ],
+        [
+          1981.233,
+          "visible-overmatch",
+          "visible-overmatch"
+        ]
+      ],
+      "modes": [
+        [
+          1980.7,
+          2,
+          "4"
+        ],
+        [
+          1981.833,
+          2,
+          "4"
+        ],
+        [
+          1983.133,
+          2,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 0,
+      "before": {
+        "t": 1979.333,
+        "maxhp": 2635,
+        "received4": 244,
+        "dealt4": 1630,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1977.667,
+            "D"
+          ],
+          [
+            1977.933,
+            "W"
+          ],
+          [
+            1979.2,
+            "Y"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 1993.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "K",
+      "initial": {
+        "t": 1992.93333,
+        "hp": 749,
+        "home": 12592,
+        "enemyHalf": true,
+        "allies": {},
+        "visible": {
+          "s": 1641,
+          "d": 1912,
+          "k": 2422
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          1992.533,
+          4,
+          "2"
+        ],
+        [
+          1993.8,
+          16,
+          "4"
+        ],
+        [
+          1995.0,
+          16,
+          "4"
+        ],
+        [
+          1996.067,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": -569,
+      "before": {
+        "t": 1992.333,
+        "maxhp": 2110,
+        "received4": 0,
+        "dealt4": 190,
+        "building20": [],
+        "allyLoss8": [
+          [
+            1989.133,
+            "S"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 2085.7,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "Y",
+      "initial": {
+        "t": 2085.53333,
+        "hp": 1440,
+        "home": 12624,
+        "enemyHalf": true,
+        "allies": {
+          "W": 12757,
+          "D": 11599,
+          "K": 13610,
+          "S": 9063
+        },
+        "visible": {
+          "w": 11177,
+          "s": 11700
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2085.7,
+          10,
+          "2"
+        ],
+        [
+          2086.867,
+          4,
+          "2"
+        ],
+        [
+          2088.1,
+          4,
+          "2"
+        ],
+        [
+          2089.4,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -356,
+      "before": {
+        "t": 2085.333,
+        "maxhp": 1440,
+        "received4": 169,
+        "dealt4": 0,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 2112.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 2111.93333,
+        "hp": 2212,
+        "home": 11707,
+        "enemyHalf": false,
+        "allies": {
+          "W": 486,
+          "K": 5028,
+          "S": 13898
+        },
+        "visible": {
+          "w": 976,
+          "s": 1464,
+          "y": 297
+        },
+        "margin": 1,
+        "closeMargin": 1
+      },
+      "over": 2112.53333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2112.467,
+          2,
+          "4"
+        ],
+        [
+          2113.633,
+          17,
+          "2"
+        ],
+        [
+          2114.667,
+          17,
+          "2"
+        ],
+        [
+          2115.9,
+          2,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -673,
+      "before": {
+        "t": 2111.333,
+        "maxhp": 2950,
+        "received4": 611,
+        "dealt4": 877,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2176.0,
+      "choice": "withdraw",
+      "decision": "effective",
+      "actor": "S",
+      "initial": {
+        "t": 2175.93333,
+        "hp": 56,
+        "home": 5005,
+        "enemyHalf": false,
+        "allies": {
+          "W": 1402,
+          "K": 1862,
+          "Y": 986
+        },
+        "visible": {
+          "s": 2871,
+          "y": 2424
+        },
+        "margin": -4,
+        "closeMargin": -2
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2176.8,
+          4,
+          "2"
+        ],
+        [
+          2178.133,
+          4,
+          "2"
+        ],
+        [
+          2179.233,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": false,
+      "progress": -1594,
+      "before": {
+        "t": 2175.333,
+        "maxhp": 2815,
+        "received4": 286,
+        "dealt4": 235,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2258.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "D",
+      "initial": {
+        "t": 2257.93333,
+        "hp": 1896,
+        "home": 14910,
+        "enemyHalf": true,
+        "allies": {
+          "W": 182,
+          "K": 295,
+          "S": 8661,
+          "Y": 57
+        },
+        "visible": {
+          "w": 503,
+          "d": 466,
+          "y": 857
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2257.9,
+          2,
+          "4"
+        ],
+        [
+          2259.134,
+          2,
+          "4"
+        ],
+        [
+          2260.134,
+          2,
+          "4"
+        ],
+        [
+          2261.2,
+          2,
+          "6"
+        ]
+      ],
+      "dead20": true,
+      "progress": 0,
+      "before": {
+        "t": 2257.333,
+        "maxhp": 3410,
+        "received4": 693,
+        "dealt4": 722,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          4,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2263.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "W",
+      "initial": {
+        "t": 2262.93333,
+        "hp": 1681,
+        "home": 14418,
+        "enemyHalf": true,
+        "allies": {
+          "D": 1024,
+          "K": 1036,
+          "S": 6468,
+          "Y": 1052
+        },
+        "visible": {
+          "w": 1527,
+          "d": 1460,
+          "y": 1253
+        },
+        "margin": -1,
+        "closeMargin": -1
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2263.2,
+          4,
+          "2"
+        ],
+        [
+          2264.2,
+          18,
+          "4"
+        ],
+        [
+          2265.367,
+          18,
+          "1"
+        ],
+        [
+          2266.567,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 167,
+      "before": {
+        "t": 2262.333,
+        "maxhp": 2195,
+        "received4": 0,
+        "dealt4": 237,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "round": 531,
+      "start": 2361.0,
+      "choice": "withdraw",
+      "decision": "reasonableFailure",
+      "actor": "K",
+      "initial": {
+        "t": 2360.93333,
+        "hp": 2374,
+        "home": 6521,
+        "enemyHalf": false,
+        "allies": {
+          "S": 8631
+        },
+        "visible": {
+          "s": 1453,
+          "d": 1092,
+          "y": 1219
+        },
+        "margin": 2,
+        "closeMargin": 2
+      },
+      "over": 2360.93333,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2361.634,
+          4,
+          "2"
+        ],
+        [
+          2362.867,
+          4,
+          "2"
+        ],
+        [
+          2364.067,
+          4,
+          "2"
+        ]
+      ],
+      "dead20": true,
+      "progress": -1182,
+      "before": {
+        "t": 2360.333,
+        "maxhp": 2400,
+        "received4": 126,
+        "dealt4": 107,
+        "building20": [],
+        "allyLoss8": [
+          [
+            2353.733,
+            "D"
+          ],
+          [
+            2358.867,
+            "W"
+          ]
+        ],
+        "nearby": []
+      }
+    },
+    {
+      "round": 531,
+      "start": 2386.0,
+      "choice": "withdraw",
+      "decision": "error",
+      "actor": "S",
+      "initial": {
+        "t": 2385.93333,
+        "hp": 1072,
+        "home": 6870,
+        "enemyHalf": false,
+        "allies": {},
+        "visible": {
+          "d": 426
+        },
+        "margin": 0,
+        "closeMargin": 0
+      },
+      "over": null,
+      "eligibleGeometry": null,
+      "onlyIfClose": null,
+      "order": [],
+      "modes": [
+        [
+          2386.567,
+          16,
+          "4"
+        ],
+        [
+          2387.667,
+          16,
+          "4"
+        ],
+        [
+          2388.867,
+          16,
+          "4"
+        ]
+      ],
+      "dead20": true,
+      "progress": 418,
+      "before": {
+        "t": 2385.333,
+        "maxhp": 2755,
+        "received4": 1096,
+        "dealt4": 381,
+        "building20": [],
+        "allyLoss8": [],
+        "nearby": []
+      }
+    }
+  ]
+}
