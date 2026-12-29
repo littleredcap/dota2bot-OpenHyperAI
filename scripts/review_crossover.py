@@ -150,11 +150,16 @@ def lives(actors, events, health, pr, horn, end):
             deaths.append((tick, names[row[4], row[6]]))
     for tick, key in deaths:
         actor = actors[key]
-        samples = [hp for t, hp in health[actor["handle"]] if tick < t <= min(end, tick+150)]
+        samples = [hp for t, hp in health[actor["handle"]] if tick < t <= tick+150]
         returns = (actor["hero"] == 42 and tick in triggers and 0 in samples[:2]
                    and any(h > 0 for h in samples[2:])
                    and not any(k == key and tick < t < tick+150 for t, k in deaths))
-        (revived if returns else real).append(dict(tick=tick, seconds=(tick-horn)/30, actor=key))
+        record = dict(tick=tick, seconds=(tick-horn)/30, actor=key)
+        if returns:
+            record["returnTick"] = min(t for t, hp in health[actor["handle"]]
+                                       if tick < t <= tick+150 and hp > 0)
+            record["postEndpointConfirmation"] = record["returnTick"] > end
+        (revived if returns else real).append(record)
     counts = Counter(d["actor"] for d in real)
     for k, a in actors.items():
         require(counts[k] == int(pr[f"m_vecPlayerTeamData.{int(a['slot']):04d}.m_iDeaths"]),
@@ -182,16 +187,23 @@ def collect(trial, index):
         require(row["team"] not in pair and len(row["players"]) == 5, "invalid ledger")
         pair[row["team"]] = row["players"]
     ticks = sorted(t for t, pair in common.items() if set(pair) == {"2", "3"})
+    from calculate_tactical import boundary
+    events = list(rows(raw/"events.tsv"))
+    final, reason = boundary(events, horn, meta["lastTick"], archive["cutoff"])
+    if final is None:
+        final = next((t for t in ticks if horn+72000 <= t < horn+72030), None)
+    require(final is not None, "no common endpoint")
     anchors = {}
     for m in range(0, 41, 5):
         at = horn + m*1800
-        if at > meta["lastTick"]:
+        if at > final:
             break
-        tick = next((t for t in ticks if at <= t < at+30), None)
+        tick = next((t for t in ticks if at <= t <= final and t < at+30), None)
         require(tick is not None, "missing common ledger at minute "+str(m))
         anchors[m] = tick
     require(10 in anchors, "no ten-minute sample")
-    end = anchors.get(40, ticks[-1])
+    end = max(t for t in ticks if t <= final)
+    require(0 <= final-end < 30, "terminal ledger gap")
     targets = set(anchors.values()) | {end}
     pr = {}
     for row in rows(raw/"xp"/"state.tsv"):
@@ -206,7 +218,8 @@ def collect(trial, index):
         tick = int(row[0])
         if tick in targets:
             units[tick][row[3]] = row
-        if tick <= end:
+        if tick <= final+150:
+            # The lookahead checks pre-end reincarnations only. No later orders or gains count.
             health[row[3]].append((tick, int(row[6])))
     actors = identities(index, entry, lanes, pr[end], units[end], common[end], plan["code"])
     for tick in targets:
@@ -215,15 +228,23 @@ def collect(trial, index):
     stats = {m: snapshot(actors, common[t]) for m, t in anchors.items()}
     intervals = {f"{a}-{b}": exchange(stats[a], stats[b])
                  for a, b in ((0, 10), (10, 25), (25, 40)) if b in anchors}
-    events = list(rows(raw/"events.tsv"))
     by_lanes = {(a["team"], a["name"]): a["lane"] for a in actors.values()}
     damage = harass.collect(events, horn, by_lanes, max(anchors))
+    terminal = snapshot(actors, common[end])
+    cumulative = {}
+    for tick in sorted(targets):
+        cumulative[tick] = {}
+        for key, actor in actors.items():
+            prefix = f"m_vecPlayerTeamData.{int(actor['slot']):04d}.m_i"
+            cumulative[tick][key] = {k: int(pr[tick][prefix+k]) if prefix+k in pr[tick] else None
+                                     for k in ("Kills", "Deaths", "Assists", "BountyRunes", "WaterRunes", "PowerRunes")}
     return dict(round=plan["round"], matchId=mid, code=plan["code"], replaySha256=archive["replaySha256"],
                 crossoverIndex=index, formal=False, teams=layout(index), actors=actors, horn=horn,
-                endTick=end, ticks=anchors, snapshots=stats, intervals=intervals,
-                inventories=items(actors, rows(raw/"inventory.tsv"), horn, end),
+                endTick=final, endReason=reason, lastLedgerTick=end, terminal=terminal,
+                playerResources=cumulative, ticks=anchors, snapshots=stats, intervals=intervals,
+                inventories=items(actors, rows(raw/"inventory.tsv"), horn, final),
                 inventoryNote="First observed hero inventory and slots 0-5 only. No exact synthesis, delivery or readiness inferred.",
-                lives=lives(actors, events, health, pr[end], horn, end), damage=damage)
+                lives=lives(actors, events, health, pr[end], horn, final), damage=damage)
 
 
 if __name__ == "__main__":

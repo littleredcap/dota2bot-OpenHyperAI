@@ -79,6 +79,11 @@ class Crossover(unittest.TestCase):
         result = x.lives(actors, [proc, wk, jug], hp, args[3], 0, 300)
         self.assertEqual([d["actor"] for d in result["deaths"]], ["tdx.carry"])
         self.assertEqual([d["actor"] for d in result["reincarnations"]], ["xy.carry"])
+        after = jug[:]
+        after[0] = "130"
+        edge = x.lives(actors, [proc, wk, jug, after], hp, args[3], 0, 100)
+        self.assertTrue(edge["reincarnations"][0]["postEndpointConfirmation"])
+        self.assertEqual(edge["deaths"], result["deaths"])
         with self.assertRaises(ValueError):
             x.lives(actors, [wk, jug], hp, args[3], 0, 300)
 

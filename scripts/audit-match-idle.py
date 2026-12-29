@@ -11,8 +11,8 @@ from pathlib import Path
 import json
 import argparse
 
-NAMES = {'DragonKnight':'龙骑', 'SkeletonKing':'骷髅王', 'ShadowShaman':'小 Y', 'Warlock':'术士', 'Sniper':'火枪'}
-HERO_IDS = dict(zip(('dragon_knight','skeleton_king','shadow_shaman','warlock','sniper'), NAMES))
+NAMES = {'DragonKnight':'龙骑', 'SkeletonKing':'骷髅王', 'ShadowShaman':'小 Y', 'Warlock':'术士', 'Sniper':'火枪', 'Juggernaut':'剑圣'}
+HERO_IDS = dict(zip(('dragon_knight','skeleton_king','shadow_shaman','warlock','sniper','juggernaut'), NAMES))
 R_TOWERS = {
     (-6336,1856):('上一塔','tower1_top'), (-6501,-872):('上二塔','tower2_top'),(-6592,-3408):('上高地塔','tower3_top'),
     (-1234,-1232):('中一塔','tower1_mid'), (-3008,-2744):('中二塔','tower2_mid'),(-4640,-4144):('中高地塔','tower3_mid'),
@@ -55,13 +55,23 @@ def action_rows(cache):
         yield r,known
 
 
-def audit(cache,output):
+def audit(cache,output,team=2,end_tick=None):
+    if team not in (2,3):
+        raise ValueError("Unknown side")
+    other=5-team
+    home=FOUNTAIN if team==2 else DIRE_FOUNTAIN
+    tower_prefix='npc_dota_goodguys_' if team==2 else 'npc_dota_badguys_'
+
     markers = {int(a[7]):int(float(a[9])) for a in rows(cache/'actions.tsv') if a[1]=='GAME_STATE'}
     meta = json.loads((cache/'parser-complete.json').read_text())
     if meta.get('complete') is not True:
         raise ValueError('Incomplete replay export; no idle result may be scored')
     horn, finish = markers[5], meta['lastTick']
     assert horn == meta['hornTick']
+    if end_tick is not None:
+        if not horn <= end_tick <= finish:
+            raise ValueError("Review endpoint outside replay")
+        finish=end_tick
     start = meta['hornTimestamp']
     handles = {v.split('=')[-1] for r in rows(cache/'state.tsv') if r[1]=='CDOTA_PlayerResource'
                for v in r if '.m_hSelectedHero=' in v}
@@ -81,13 +91,13 @@ def audit(cache,output):
             if kind in NAMES and handle in handles:
                 state = (point, hp, int(r[7]), float(r[9]), float(r[10]), round(float(r[13])))
                 positions[tick][side, kind] = state
-                if side==2 and hp>0:
+                if side==team and hp>0:
                     samples[kind][tick]=state
             elif kind=='tower':
                 catalogue=R_TOWERS if side==2 else D_TOWERS
                 label,key = catalogue.get(point, ('塔','?'))
                 towers[tick].append((side, label, key, point, hp))
-            elif hp>0 and (kind=='camp' and side!=2 or side==3 and kind=='wave'):
+            elif hp>0 and (kind=='camp' and side!=team or side==other and kind=='wave'):
                 units.append((kind,point))
         for hero, timeline in samples.items():
             if tick not in timeline:
@@ -109,7 +119,9 @@ def audit(cache,output):
     unknown_details=set()
     missing_detail_rows=0
     for r,known in action_rows(cache):
+        if end_tick is not None and known and int(r[0])>finish: continue
         t=float(r[2])-start
+        if end_tick is not None and not known and t>(finish-horn)/30: continue
         if not 0<=t<=(finish-horn)/30+0.5 or r[13]=='true' or r[14]=='true': continue
         s,d = int(r[3]), int(r[4])
         key = r[7]
@@ -118,7 +130,7 @@ def audit(cache,output):
         if not known:
             missing_detail_rows+=1
             unknown_details.add((t,r[1],h,key))
-        if d==2 and target in NAMES and key in control:
+        if d==team and target in NAMES and key in control:
             if r[1]=='MODIFIER_ADD':
                 status_start[target,key]=(t, float(r[-3]))
             elif r[1]=='MODIFIER_REMOVE':
@@ -155,20 +167,20 @@ def audit(cache,output):
         dy,ehp,emax,*_=segment[-1][1]
         first=segment[0][0]
         bases=sorted(towers[first],key=lambda u:dist(x,u[3]))
-        friendly=next((u for u in bases if u[0]==2),None)
+        friendly=next((u for u in bases if u[0]==team),None)
         nearest=bases[0] if bases else None
         andist=lambda u:round(dist(x,u[3]))
         zone='地图野区／河道'
-        if dist(x, FOUNTAIN) <= 850:
+        if dist(x, home) <= 850:
             zone='泉区'
         elif nearest and andist(nearest)<=1900:
             side,label,key,p,h=nearest
             anchor=FOUNTAIN if side==2 else DIRE_FOUNTAIN
             signed=sum((x[i]-p[i])*(anchor[i]-p[i]) for i in (0,1))/max(1,dist(anchor,p))
-            zone=('己' if side==2 else '敌')+label+('后' if signed>220 else '前' if signed < -220 else '旁')+str(andist(nearest))
+            zone=('己' if side==team else '敌')+label+('后' if signed>220 else '前' if signed < -220 else '旁')+str(andist(nearest))
         elif min((s[1][-1].get('camp',9999) for s in segment),default=9999) <= 900:
             zone='野区（近营地）'
-        close={u[2]:u[1] for u in bases if u[0]==2 and andist(u)<=2200}
+        close={u[2]:u[1] for u in bases if u[0]==team and andist(u)<=2200}
         spells, uncertain, outputs, damage, building, enemies=set(),set(),Counter(),Counter(),Counter(),set()
         active_sec=0
         keys=set()
@@ -182,19 +194,19 @@ def audit(cache,output):
             if h==hero and kind in ('ABILITY','ITEM'):
                 side=event_side(event)
                 if (t,kind,h,key) in unknown_details: uncertain.add(key)
-                elif side==2 and hp>0: spells.add(key)
+                elif side==team and hp>0: spells.add(key)
                 elif side is None: uncertain.add(key)
-            if s==2 and h==hero and kind in ('DAMAGE','HEAL') and n>0:
+            if s==team and h==hero and kind in ('DAMAGE','HEAL') and n>0:
                 outputs['治疗' if kind=='HEAL' else '伤害']+=n
-            if d==2 and v==hero and kind=='DAMAGE' and n>0:
+            if d==team and v==hero and kind=='DAMAGE' and n>0:
                 damage[h]+=n
-            if d==2 and kind=='DAMAGE' and v.startswith('npc_dota_goodguys_tower') and n>0:
-                k=v.removeprefix('npc_dota_goodguys_')
+            if d==team and kind=='DAMAGE' and v.startswith(tower_prefix+'tower') and n>0:
+                k=v.removeprefix(tower_prefix)
                 for near in close:
                     if near in k: building[close[near]]+=n
         wave_gap=min((r[-1].get('wave',10000) for _,r in segment),default=10000)
         camp_gap=min((r[-1].get('camp',10000) for _,r in segment),default=10000)
-        foe_gap=min((dist(r[0],e[0]) for tick,r in segment for (side,_),e in positions[tick].items() if side==3 and e[1]>0),default=10000)
+        foe_gap=min((dist(r[0],e[0]) for tick,r in segment for (side,_),e in positions[tick].items() if side==other and e[1]>0),default=10000)
         usable=sum(1 for _,r in segment if r[-1].get('wave',10000)<=r[4] or r[-1].get('camp',10000)<=r[4])
         max_gap=max(dist(x,row[0]) for _,row in segment)
         travel=sum(dist(p[1][0],q[1][0]) for p,q in zip(segment,segment[1:]))
@@ -255,11 +267,13 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path,help='complete ReplayRestore export directory')
     parser.add_argument('--output',type=Path,help='new evidence file; defaults to whole-match-idle-live.json')
+    parser.add_argument('--team',type=int,choices=(2,3),default=2)
+    parser.add_argument('--end-tick',type=int,help='inclusive last replay tick for this review')
     args=parser.parse_args()
     output=args.output or args.directory/'whole-match-idle-live.json'
     if output.exists():
         raise FileExistsError(f'Preserve previous evidence: {output}')
-    audit(args.directory,output)
+    audit(args.directory,output,args.team,args.end_tick)
 
 
 if __name__=='__main__':

@@ -43,10 +43,10 @@ class IdleAuditTests(unittest.TestCase):
         with (self.folder/name).open('w',encoding='utf8',newline='') as stream:
             csv.writer(stream,delimiter='\t',lineterminator='\n').writerows(rows)
 
-    def run_audit(self):
+    def run_audit(self,*options):
         output=self.folder/'result.json'
         run=subprocess.run([sys.executable,'-B','-X','utf8',str(ROOT/'scripts/audit-match-idle.py'),
-            str(self.folder),'--output',str(output)],capture_output=True,text=True,encoding='utf8')
+            str(self.folder),'--output',str(output),*options],capture_output=True,text=True,encoding='utf8')
         self.assertEqual(run.returncode,0,run.stderr)
         return json.loads(output.read_text(encoding='utf8'))
 
@@ -67,6 +67,16 @@ class IdleAuditTests(unittest.TestCase):
         self.assertIn('warlock_fatal_bonds',candidate['uncertain'])
         self.assertEqual(candidate['category'],'疑似施法，归属不明')
         self.assertEqual(result['provenance']['missingDetailRows'],2)
+
+    def test_dire_carry_and_side_dependent_pressure(self):
+        path=self.folder/'units.tsv'
+        path.write_text(path.read_text(encoding='utf8').replace('DragonKnight','Juggernaut'),encoding='utf8')
+        candidate,=self.run_audit('--team','3')['strict']
+        self.assertEqual(candidate['hero'],'剑圣')
+        self.assertEqual((candidate['foe'],candidate['wave'],candidate['camp']),(1500,10000,300))
+
+    def test_postgame_motionless_tail_excluded(self):
+        self.assertEqual(self.run_audit('--end-tick','540')['strict'],[])
 
     def test_existing_evidence_is_preserved(self):
         self.run_audit()
